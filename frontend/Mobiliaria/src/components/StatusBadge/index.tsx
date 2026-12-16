@@ -13,12 +13,15 @@ const statusLabel = {
 }
 
 const StatusBadge = ({ status }: StatusBadgeProps): JSX.Element => {
-  const { colors, fonts } = useTheme()
+  const { colors, fonts, mode } = useTheme()
+  const paidText = mode === 'light' ? colors.success500 : colors.exito400
+  const pendingText = mode === 'light' ? colors.error400 : colors.red
+  const partialText = mode === 'light' ? colors.Morado600 : colors.Morado100
 
   const styleByStatus = {
-    paid: { bg: `${colors.green}22`, border: `${colors.green}66`, text: colors.green },
-    pending: { bg: `${colors.red}20`, border: `${colors.red}66`, text: colors.red },
-    partial: { bg: `${colors.Morado600}28`, border: `${colors.Morado100}66`, text: colors.Morado100 },
+    paid: { bg: `${paidText}18`, border: `${paidText}55`, text: paidText },
+    pending: { bg: `${pendingText}16`, border: `${pendingText}55`, text: pendingText },
+    partial: { bg: `${partialText}18`, border: `${partialText}55`, text: partialText },
   }[status]
 
   return (

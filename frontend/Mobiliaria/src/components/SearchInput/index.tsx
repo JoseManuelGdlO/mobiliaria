@@ -1,6 +1,6 @@
 import React from 'react'
 import { TextInput, View, StyleSheet, TouchableOpacity } from 'react-native'
-import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons'
+import { Search, XCircle } from 'lucide-react-native'
 import { useTheme } from '@hooks/useTheme'
 
 interface SearchInputProps {
@@ -13,17 +13,17 @@ const SearchInput = ({ value, placeholder = 'Buscar...', onChangeText }: SearchI
   const { colors, fonts } = useTheme()
   return (
     <View style={[styles.wrap, { borderColor: `${colors.Griss50}22`, backgroundColor: `${colors.white}08` }]}>
-      <MaterialCommunityIcons name="magnify" size={20} color={colors.gris300} />
+      <Search size={20} color={colors.gris300} strokeWidth={2} />
       <TextInput
         value={value}
         placeholder={placeholder}
         onChangeText={onChangeText}
-        placeholderTextColor={colors.gris400}
+        placeholderTextColor={colors.gris300}
         style={[styles.input, { color: colors.Griss50, fontFamily: fonts.Inter.Regular }]}
       />
       {value.length > 0 && (
         <TouchableOpacity onPress={() => onChangeText('')} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-          <MaterialCommunityIcons name="close-circle" size={18} color={colors.gris300} />
+          <XCircle size={18} color={colors.gris300} strokeWidth={2} />
         </TouchableOpacity>
       )}
     </View>
