@@ -3,14 +3,15 @@ import EmptyState from '@components/EmptyState'
 import FilterChips from '@components/FilterChips'
 import KpiCard from '@components/KpiCard'
 import Loading from '@components/loading'
-import PrimaryButton from '@components/PrimaryButton'
 import SearchInput from '@components/SearchInput'
 import { usePaginatedList } from '@hooks/usePaginatedList'
 import { useTheme } from '@hooks/useTheme'
 import { ExpenseCategory, ExpensePayload, ExpensesQueryParams, ExpenseType, IExpense } from '@interfaces/expenses'
 import * as expenseService from '@services/expenses'
-import React, { useCallback, useEffect, useMemo, useState } from 'react'
-import { Alert, FlatList, RefreshControl, StyleSheet, Text, TextInput, View } from 'react-native'
+import { ChevronDown, ChevronUp, Trash2 } from 'lucide-react-native'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Alert, FlatList, RefreshControl, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 const emptyForm: ExpensePayload = {
   categoria: 'nomina',
@@ -28,9 +29,17 @@ const monthOptions = [
   { id: '9', label: 'Sep' }, { id: '10', label: 'Oct' }, { id: '11', label: 'Nov' }, { id: '12', label: 'Dic' },
 ]
 
+const money = (value: number): string => `$${Number(value || 0).toFixed(2)}`
+
 const Expenses = (): JSX.Element => {
-  const { colors, fonts } = useTheme()
+  const { colors, fonts, mode } = useTheme()
+  const insets = useSafeAreaInsets()
+  const incomeColor = mode === 'light' ? colors.success500 : colors.exito400
+  const expenseColor = mode === 'light' ? colors.error400 : colors.red
+  const accent = mode === 'light' ? colors.Morado600 : colors.Morado100
   const [form, setForm] = useState<ExpensePayload>(emptyForm)
+  const [amountText, setAmountText] = useState('')
+  const [formOpen, setFormOpen] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const now = new Date()
   const [months, setMonths] = useState(1)
@@ -53,6 +62,8 @@ const Expenses = (): JSX.Element => {
     }
   }, [])
 
+  const expenseKey = useCallback((item: IExpense) => item.id_gasto, [])
+
   const {
     items,
     query,
@@ -67,8 +78,21 @@ const Expenses = (): JSX.Element => {
   } = usePaginatedList<IExpense, ExpensesQueryParams>({
     initialQuery: { search: '', category: '', type: '', status: 'activo' },
     fetchPage: fetchExpenses,
-    getKey: (item) => item.id_gasto,
+    getKey: expenseKey,
   })
+
+  const [searchText, setSearchText] = useState('')
+  const setQueryRef = useRef(setQuery)
+  setQueryRef.current = setQuery
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setQueryRef.current((prev) => (
+        (prev.search ?? '') === searchText ? prev : { ...prev, search: searchText }
+      ))
+    }, 300)
+    return () => clearTimeout(timer)
+  }, [searchText])
 
   const refreshSummary = useCallback(async () => {
     try {
@@ -111,7 +135,7 @@ const Expenses = (): JSX.Element => {
   }
 
   const handleSubmit = async () => {
-    const amount = Number(form.monto)
+    const amount = Number(amountText)
     if (!Number.isFinite(amount) || amount <= 0) {
       Alert.alert('Monto inválido', 'Ingresa un monto mayor a 0.')
       return
@@ -129,7 +153,8 @@ const Expenses = (): JSX.Element => {
       setSubmitting(true)
       await expenseService.addExpense({ ...form, monto: amount })
       Alert.alert('Guardado', 'El gasto se registró correctamente.')
-      setForm(emptyForm)
+      setForm({ ...emptyForm, fecha: new Date().toISOString().split('T')[0] })
+      setAmountText('')
       await Promise.all([reload(), refreshSummary()])
     } catch (error) {
       console.log(error)
@@ -140,13 +165,21 @@ const Expenses = (): JSX.Element => {
   }
 
   const handleCancelExpense = async (item: IExpense) => {
-    try {
-      await expenseService.removeExpense(item.id_gasto)
-      await Promise.all([reload(), refreshSummary()])
-    } catch (error) {
-      console.log(error)
-      Alert.alert('Error', 'No se pudo cancelar el gasto.')
-    }
+    Alert.alert('Cancelar gasto', `¿Cancelar ${categoryLabel(item.categoria)} por ${money(item.monto)}?`, [
+      { text: 'No', style: 'cancel' },
+      {
+        text: 'Cancelar gasto',
+        style: 'destructive',
+        onPress: () => {
+          expenseService.removeExpense(item.id_gasto)
+            .then(() => Promise.all([reload(), refreshSummary()]))
+            .catch((error) => {
+              console.log(error)
+              Alert.alert('Error', 'No se pudo cancelar el gasto.')
+            })
+        },
+      },
+    ])
   }
 
   const kpis = useMemo(() => {
@@ -155,179 +188,191 @@ const Expenses = (): JSX.Element => {
     return { recurrentes, ocasionales }
   }, [items])
 
+  const balanceColor = summary.balance >= 0 ? incomeColor : expenseColor
+  const fieldStyle = {
+    borderWidth: 1,
+    borderColor: `${colors.Griss50}22`,
+    backgroundColor: colors.background_parts.feedCard,
+    color: colors.Griss50,
+    fontFamily: fonts.Inter.Regular,
+    fontSize: 16,
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 12,
+    marginTop: 10,
+  }
+
+  const compared = (other: number, diff: number): string | undefined => (
+    comparison && delta ? `Frente a ${money(other)}. Diferencia ${money(diff)}` : undefined
+  )
+
+  const selectCurrentMonth = () => {
+    const current = new Date()
+    const prev = new Date(current.getFullYear(), current.getMonth() - 1, 1)
+    setPeriod('current_month')
+    setMonths(1)
+    setSelectedYear(String(current.getFullYear()))
+    setBaseMonth(String(current.getMonth() + 1))
+    setCompareMonth(String(prev.getMonth() + 1))
+    setCompareYear(String(prev.getFullYear()))
+  }
+
+  const selectPreviousMonth = () => {
+    const current = new Date()
+    const prev = new Date(current.getFullYear(), current.getMonth() - 1, 1)
+    const prev2 = new Date(current.getFullYear(), current.getMonth() - 2, 1)
+    setPeriod('previous_month')
+    setMonths(1)
+    setSelectedYear(String(prev.getFullYear()))
+    setBaseMonth(String(prev.getMonth() + 1))
+    setCompareMonth(String(prev2.getMonth() + 1))
+    setCompareYear(String(prev2.getFullYear()))
+  }
+
+  const periodButton = (id: typeof period, label: string, onPress: () => void): JSX.Element => {
+    const selected = period === id
+    return (
+      <TouchableOpacity
+        key={id}
+        onPress={onPress}
+        style={[styles.periodButton, { backgroundColor: selected ? colors.Morado600 : 'transparent', borderColor: selected ? colors.Morado600 : `${colors.Griss50}22` }]}
+      >
+        <Text style={{ color: selected ? '#FFFFFF' : colors.gris300, fontFamily: fonts.Inter.SemiBold, fontSize: 13 }} numberOfLines={1}>
+          {label}
+        </Text>
+      </TouchableOpacity>
+    )
+  }
+
   return (
     <View style={[styles.root, { backgroundColor: colors.DarkViolet300 }]}>
       <FlatList
         data={items}
         keyExtractor={(item, index) => String(item.id_gasto ?? `g-${index}`)}
-        contentContainerStyle={styles.listContent}
+        contentContainerStyle={[styles.listContent, { paddingBottom: insets.bottom + 24 }]}
+        keyboardShouldPersistTaps="always"
+        keyboardDismissMode="none"
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { onRefresh().catch(console.log) }} tintColor={colors.Morado100} />}
         onEndReachedThreshold={0.3}
         onEndReached={() => { onEndReached().catch(console.log) }}
         ListHeaderComponent={
           <View style={styles.headerPad}>
-            <AppCard>
-              <Text style={[styles.sectionTitle, { color: colors.Griss50, fontFamily: fonts.Inter.SemiBold }]}>Registrar gasto</Text>
-              <Text style={[styles.help, { color: colors.gris300 }]}>Categorías fijas: Nómina, Gasolina y Varios.</Text>
-              <FilterChips
-                selected={form.categoria}
-                onSelect={(id) => setForm((prev) => ({ ...prev, categoria: id as ExpenseCategory }))}
-                options={[
-                  { id: 'nomina', label: 'Nómina' },
-                  { id: 'gasolina', label: 'Gasolina' },
-                  { id: 'varios', label: 'Varios' },
-                ]}
-              />
-              <View style={{ marginTop: 8 }}>
+            <View style={styles.periodRow}>
+              {periodButton('current_month', 'Mes actual', selectCurrentMonth)}
+              {periodButton('previous_month', 'Mes anterior', selectPreviousMonth)}
+              {periodButton('rolling_months', 'Comparar', () => { setPeriod('rolling_months'); setMonths(1) })}
+            </View>
+
+            {period === 'rolling_months' ? (
+              <View style={styles.sectionGap}>
+                <TextInput
+                  placeholder="Año base"
+                  placeholderTextColor={colors.gris300}
+                  keyboardType="number-pad"
+                  value={selectedYear}
+                  onChangeText={setSelectedYear}
+                  style={fieldStyle}
+                />
+                <Text style={[styles.help, { color: colors.gris300, fontFamily: fonts.Inter.Medium }]}>Mes base</Text>
+                <FilterChips selected={baseMonth} onSelect={setBaseMonth} options={monthOptions} />
+                <TextInput
+                  placeholder="Año a comparar"
+                  placeholderTextColor={colors.gris300}
+                  keyboardType="number-pad"
+                  value={compareYear}
+                  onChangeText={setCompareYear}
+                  style={fieldStyle}
+                />
+                <Text style={[styles.help, { color: colors.gris300, fontFamily: fonts.Inter.Medium }]}>Mes a comparar</Text>
+                <FilterChips selected={compareMonth} onSelect={setCompareMonth} options={monthOptions} />
+              </View>
+            ) : null}
+
+            <View style={styles.kpiStack}>
+              <KpiCard style={styles.kpiFull} accent={incomeColor} label="Ingresos" value={money(summary.income_total)} hint={compared(comparison?.income_total ?? 0, delta?.income_total ?? 0)} />
+              <KpiCard style={styles.kpiFull} accent={expenseColor} label="Gastos" value={money(summary.expenses_total)} hint={compared(comparison?.expenses_total ?? 0, delta?.expenses_total ?? 0)} />
+              <KpiCard style={styles.kpiFull} accent={balanceColor} label="Balance" value={money(summary.balance)} hint={compared(comparison?.balance ?? 0, delta?.balance ?? 0)} />
+            </View>
+
+            <TouchableOpacity
+              onPress={() => setFormOpen((open) => !open)}
+              style={styles.formToggle}
+            >
+              <Text style={{ color: colors.Griss50, fontFamily: fonts.Inter.SemiBold, fontSize: 16 }}>Registrar gasto</Text>
+              {formOpen
+                ? <ChevronUp size={18} color={colors.gris300} strokeWidth={2.25} />
+                : <ChevronDown size={18} color={colors.gris300} strokeWidth={2.25} />}
+            </TouchableOpacity>
+
+            {formOpen ? (
+              <AppCard style={styles.formCard}>
                 <FilterChips
-                  selected={form.tipo}
-                  onSelect={(id) => setForm((prev) => ({ ...prev, tipo: id as ExpenseType, periodicidad: id === 'recurrente' ? (prev.periodicidad || 'mensual') : null }))}
+                  selected={form.categoria}
+                  onSelect={(id) => setForm((prev) => ({ ...prev, categoria: id as ExpenseCategory }))}
                   options={[
-                    { id: 'ocasional', label: 'Ocasional' },
-                    { id: 'recurrente', label: 'Recurrente' },
+                    { id: 'nomina', label: 'Nómina' },
+                    { id: 'gasolina', label: 'Gasolina' },
+                    { id: 'varios', label: 'Varios' },
                   ]}
                 />
-              </View>
-              <TextInput
-                placeholder='Monto'
-                placeholderTextColor={colors.gris300}
-                keyboardType='numeric'
-                value={form.monto ? String(form.monto) : ''}
-                onChangeText={(value) => setForm((prev) => ({ ...prev, monto: Number(value || 0) }))}
-                style={[styles.input, { borderColor: `${colors.white}22`, color: colors.Griss50 }]}
-              />
-              <TextInput
-                placeholder='Fecha (YYYY-MM-DD)'
-                placeholderTextColor={colors.gris300}
-                value={form.fecha}
-                onChangeText={(value) => setForm((prev) => ({ ...prev, fecha: value }))}
-                style={[styles.input, { borderColor: `${colors.white}22`, color: colors.Griss50 }]}
-              />
-              <TextInput
-                placeholder='Descripcion'
-                placeholderTextColor={colors.gris300}
-                value={form.descripcion}
-                onChangeText={(value) => setForm((prev) => ({ ...prev, descripcion: value }))}
-                style={[styles.input, { borderColor: `${colors.white}22`, color: colors.Griss50 }]}
-              />
-              {form.tipo === 'recurrente' ? (
+                <View style={{ marginTop: 8 }}>
+                  <FilterChips
+                    selected={form.tipo}
+                    onSelect={(id) => setForm((prev) => ({ ...prev, tipo: id as ExpenseType, periodicidad: id === 'recurrente' ? (prev.periodicidad || 'mensual') : null }))}
+                    options={[
+                      { id: 'ocasional', label: 'Ocasional' },
+                      { id: 'recurrente', label: 'Recurrente' },
+                    ]}
+                  />
+                </View>
                 <TextInput
-                  placeholder='Periodicidad (ejemplo: mensual)'
+                  placeholder="Monto"
                   placeholderTextColor={colors.gris300}
-                  value={form.periodicidad || ''}
-                  onChangeText={(value) => setForm((prev) => ({ ...prev, periodicidad: value }))}
-                  style={[styles.input, { borderColor: `${colors.white}22`, color: colors.Griss50 }]}
+                  keyboardType="decimal-pad"
+                  value={amountText}
+                  onChangeText={setAmountText}
+                  style={fieldStyle}
                 />
-              ) : null}
-              <PrimaryButton
-                title={submitting ? 'Guardando...' : 'Guardar gasto'}
-                onPress={() => { handleSubmit().catch(console.log) }}
-                containerStyle={{ marginTop: 6, paddingVertical: 9 }}
-                backgroundButton={colors.Morado600}
-              />
-            </AppCard>
-
-            <View style={styles.sectionGap}>
-              <AppCard>
-                <Text style={[styles.sectionTitle, { color: colors.Griss50, fontFamily: fonts.Inter.SemiBold }]}>Finanzas</Text>
-                <Text style={[styles.help, { color: colors.gris300 }]}>
-                  {period === 'current_month'
-                    ? 'Acumulado del mes actual'
-                    : period === 'previous_month'
-                      ? 'Acumulado del mes anterior'
-                      : `Comparativo ${baseMonth}/${selectedYear} vs ${compareMonth}/${compareYear}`}
-                </Text>
-                <View style={styles.row}>
-                  <PrimaryButton
-                    title='Mes actual'
-                    onPress={() => {
-                      const current = new Date()
-                      const prev = new Date(current.getFullYear(), current.getMonth() - 1, 1)
-                      setPeriod('current_month')
-                      setMonths(1)
-                      setSelectedYear(String(current.getFullYear()))
-                      setBaseMonth(String(current.getMonth() + 1))
-                      setCompareMonth(String(prev.getMonth() + 1))
-                      setCompareYear(String(prev.getFullYear()))
-                    }}
-                    containerStyle={styles.rangeButton}
-                    backgroundButton={period === 'current_month' ? colors.Morado600 : `${colors.white}14`}
+                <TextInput
+                  placeholder="Fecha YYYY-MM-DD"
+                  placeholderTextColor={colors.gris300}
+                  value={form.fecha}
+                  onChangeText={(value) => setForm((prev) => ({ ...prev, fecha: value }))}
+                  style={fieldStyle}
+                />
+                <TextInput
+                  placeholder="Descripción"
+                  placeholderTextColor={colors.gris300}
+                  value={form.descripcion}
+                  onChangeText={(value) => setForm((prev) => ({ ...prev, descripcion: value }))}
+                  style={fieldStyle}
+                />
+                {form.tipo === 'recurrente' ? (
+                  <TextInput
+                    placeholder="Periodicidad, por ejemplo mensual"
+                    placeholderTextColor={colors.gris300}
+                    value={form.periodicidad || ''}
+                    onChangeText={(value) => setForm((prev) => ({ ...prev, periodicidad: value }))}
+                    style={fieldStyle}
                   />
-                  <PrimaryButton
-                    title='Mes anterior'
-                    onPress={() => {
-                      const current = new Date()
-                      const prev = new Date(current.getFullYear(), current.getMonth() - 1, 1)
-                      const prev2 = new Date(current.getFullYear(), current.getMonth() - 2, 1)
-                      setPeriod('previous_month')
-                      setMonths(1)
-                      setSelectedYear(String(prev.getFullYear()))
-                      setBaseMonth(String(prev.getMonth() + 1))
-                      setCompareMonth(String(prev2.getMonth() + 1))
-                      setCompareYear(String(prev2.getFullYear()))
-                    }}
-                    containerStyle={styles.rangeButton}
-                    backgroundButton={period === 'previous_month' ? colors.Morado600 : `${colors.white}14`}
-                  />
-                  <PrimaryButton
-                    title='Comparar'
-                    onPress={() => { setPeriod('rolling_months'); setMonths(1) }}
-                    containerStyle={styles.rangeButton}
-                    backgroundButton={period === 'rolling_months' ? colors.Morado600 : `${colors.white}14`}
-                  />
-                </View>
-                {period === 'rolling_months' ? (
-                  <View style={styles.sectionGap}>
-                    <TextInput
-                      placeholder='Año (ejemplo: 2026)'
-                      placeholderTextColor={colors.gris300}
-                      keyboardType='numeric'
-                      value={selectedYear}
-                      onChangeText={setSelectedYear}
-                      style={[styles.input, { borderColor: `${colors.white}22`, color: colors.Griss50 }]}
-                    />
-                    <Text style={[styles.help, { color: colors.gris300 }]}>Mes base</Text>
-                    <FilterChips
-                      selected={baseMonth}
-                      onSelect={setBaseMonth}
-                      options={monthOptions}
-                    />
-                    <Text style={[styles.help, { color: colors.gris300 }]}>Mes a comparar</Text>
-                    <TextInput
-                      placeholder='Año a comparar (ejemplo: 2024)'
-                      placeholderTextColor={colors.gris300}
-                      keyboardType='numeric'
-                      value={compareYear}
-                      onChangeText={setCompareYear}
-                      style={[styles.input, { borderColor: `${colors.white}22`, color: colors.Griss50 }]}
-                    />
-                    <FilterChips
-                      selected={compareMonth}
-                      onSelect={setCompareMonth}
-                      options={monthOptions}
-                    />
-                  </View>
                 ) : null}
-                <View style={styles.kpiRow}>
-                  <KpiCard label='Ingresos' value={`$${summary.income_total.toFixed(2)}`} />
-                  <KpiCard label='Gastos' value={`$${summary.expenses_total.toFixed(2)}`} />
-                  <KpiCard label='Balance' value={`$${summary.balance.toFixed(2)}`} />
-                </View>
-                {comparison && delta ? (
-                  <View style={styles.kpiRow}>
-                    <KpiCard label='Ingreso comp.' value={`$${comparison.income_total.toFixed(2)}`} hint={`Delta: $${delta.income_total.toFixed(2)}`} />
-                    <KpiCard label='Gasto comp.' value={`$${comparison.expenses_total.toFixed(2)}`} hint={`Delta: $${delta.expenses_total.toFixed(2)}`} />
-                    <KpiCard label='Balance comp.' value={`$${comparison.balance.toFixed(2)}`} hint={`Delta: $${delta.balance.toFixed(2)}`} />
-                  </View>
-                ) : null}
+                <TouchableOpacity
+                  disabled={submitting}
+                  onPress={() => { handleSubmit().catch(console.log) }}
+                  style={[styles.saveButton, { backgroundColor: colors.Morado600, opacity: submitting ? 0.6 : 1 }]}
+                >
+                  <Text style={{ color: '#FFFFFF', fontFamily: fonts.Inter.SemiBold, fontSize: 16 }}>
+                    {submitting ? 'Guardando…' : 'Guardar gasto'}
+                  </Text>
+                </TouchableOpacity>
               </AppCard>
-            </View>
+            ) : null}
 
             <View style={styles.sectionGap}>
               <SearchInput
-                value={query.search ?? ''}
-                placeholder='Buscar por descripcion o categoria'
-                onChangeText={(value) => setQuery((prev: ExpensesQueryParams) => ({ ...prev, search: value }))}
+                value={searchText}
+                placeholder="Buscar por descripción o categoría"
+                onChangeText={setSearchText}
               />
               <FilterChips
                 selected={query.category ?? ''}
@@ -339,21 +384,19 @@ const Expenses = (): JSX.Element => {
                   { id: 'varios', label: 'Varios' },
                 ]}
               />
-              <View style={{ marginTop: 8 }}>
-                <FilterChips
-                  selected={query.type ?? ''}
-                  onSelect={(id) => setQuery((prev: ExpensesQueryParams) => ({ ...prev, type: id as ExpensesQueryParams['type'] }))}
-                  options={[
-                    { id: '', label: 'Todos' },
-                    { id: 'recurrente', label: 'Recurrentes' },
-                    { id: 'ocasional', label: 'Ocasionales' },
-                  ]}
-                />
-              </View>
+              <FilterChips
+                selected={query.type ?? ''}
+                onSelect={(id) => setQuery((prev: ExpensesQueryParams) => ({ ...prev, type: id as ExpensesQueryParams['type'] }))}
+                options={[
+                  { id: '', label: 'Todos' },
+                  { id: 'recurrente', label: 'Recurrentes' },
+                  { id: 'ocasional', label: 'Ocasionales' },
+                ]}
+              />
               <View style={styles.kpiRow}>
-                <KpiCard label='Registros cargados' value={String(items.length)} hint={`Total: ${total}`} />
-                <KpiCard label='Recurrentes' value={String(kpis.recurrentes)} />
-                <KpiCard label='Ocasionales' value={String(kpis.ocasionales)} />
+                <KpiCard style={styles.kpiCompact} accent={accent} label="Cargados" value={String(items.length)} hint={`Total: ${total}`} />
+                <KpiCard style={styles.kpiCompact} accent={expenseColor} label="Recurrentes" value={String(kpis.recurrentes)} />
+                <KpiCard style={styles.kpiCompact} accent={incomeColor} label="Ocasionales" value={String(kpis.ocasionales)} />
               </View>
             </View>
           </View>
@@ -361,54 +404,67 @@ const Expenses = (): JSX.Element => {
         renderItem={({ item }) => (
           <View style={styles.itemPad}>
             <AppCard>
-              <Text style={[styles.expenseTitle, { color: colors.Griss50, fontFamily: fonts.Inter.SemiBold }]}>
-                {categoryLabel(item.categoria)} · {item.tipo}
+              <View style={styles.cardRow}>
+                <View style={styles.cardText}>
+                  <Text style={{ color: colors.Griss50, fontFamily: fonts.Inter.SemiBold, fontSize: 16 }} numberOfLines={1}>
+                    {categoryLabel(item.categoria)}
+                  </Text>
+                  <Text style={{ color: colors.gris300, fontFamily: fonts.Inter.Regular, fontSize: 13, marginTop: 2 }}>
+                    {item.tipo === 'recurrente' ? 'Recurrente' : 'Ocasional'}
+                    {item.tipo === 'recurrente' ? `, ${item.periodicidad || 'mensual'}` : ''}
+                  </Text>
+                </View>
+                {item.status === 'activo' ? (
+                  <TouchableOpacity
+                    onPress={() => { handleCancelExpense(item).catch(console.log) }}
+                    hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+                    style={[styles.deleteBtn, { backgroundColor: `${expenseColor}16` }]}
+                  >
+                    <Trash2 size={16} color={expenseColor} strokeWidth={2.25} />
+                  </TouchableOpacity>
+                ) : (
+                  <Text style={{ color: colors.gris300, fontFamily: fonts.Inter.Medium, fontSize: 12 }}>Cancelado</Text>
+                )}
+              </View>
+              <Text style={{ color: expenseColor, fontFamily: fonts.Inter.SemiBold, fontSize: 22, marginTop: 12 }}>
+                {money(item.monto)}
               </Text>
-              <Text style={[styles.expenseAmount, { color: colors.Morado100, fontFamily: fonts.Inter.SemiBold }]}>
-                ${Number(item.monto || 0).toFixed(2)}
+              <Text style={{ color: colors.Griss50, fontFamily: fonts.Inter.Regular, fontSize: 14, marginTop: 6 }}>
+                {item.descripcion || 'Sin descripción'}
               </Text>
-              <Text style={[styles.help, { color: colors.gris300 }]}>
-                Fecha: {item.fecha} · Estado: {item.status}
+              <Text style={{ color: colors.gris300, fontFamily: fonts.Inter.Regular, fontSize: 13, marginTop: 4 }}>
+                {item.fecha}
               </Text>
-              <Text style={[styles.help, { color: colors.gris300 }]}>
-                {item.descripcion || 'Sin descripcion'}
-              </Text>
-              {item.tipo === 'recurrente' ? (
-                <Text style={[styles.help, { color: colors.gris300 }]}>Periodicidad: {item.periodicidad || 'mensual'}</Text>
-              ) : null}
-              {item.status === 'activo' ? (
-                <PrimaryButton
-                  title='Cancelar gasto'
-                  onPress={() => { handleCancelExpense(item).catch(console.log) }}
-                  containerStyle={{ marginTop: 10, paddingVertical: 7, alignSelf: 'flex-start' }}
-                  backgroundButton={colors.red}
-                />
-              ) : null}
             </AppCard>
           </View>
         )}
         ListFooterComponent={loadingMore ? <Text style={[styles.loadMore, { color: colors.gris300 }]}>Cargando más...</Text> : null}
-        ListEmptyComponent={!loading ? <EmptyState title='Sin gastos registrados.' subtitle='Agrega gastos para iniciar el seguimiento financiero.' /> : null}
+        ListEmptyComponent={!loading ? <EmptyState title="Sin gastos registrados." subtitle="Registra un gasto para ver el seguimiento." /> : null}
       />
-      <Loading loading={loading || submitting} />
+      <Loading loading={loading && items.length === 0} />
     </View>
   )
 }
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  listContent: { paddingBottom: 32 },
+  listContent: {},
   headerPad: { paddingHorizontal: 16, paddingTop: 14 },
-  sectionTitle: { fontSize: 16 },
-  help: { fontSize: 12, marginTop: 5 },
+  periodRow: { flexDirection: 'row', gap: 8 },
+  periodButton: { flex: 1, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderRadius: 12, paddingVertical: 10, paddingHorizontal: 6 },
   sectionGap: { marginTop: 12 },
-  row: { flexDirection: 'row', marginTop: 10 },
-  rangeButton: { paddingVertical: 6, paddingHorizontal: 12, marginRight: 8, minWidth: 58 },
-  kpiRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', marginTop: 8 },
-  input: { borderWidth: 1, borderRadius: 10, marginTop: 8, paddingHorizontal: 12, paddingVertical: 10, fontSize: 13 },
+  help: { fontSize: 13, marginTop: 12 },
+  kpiStack: { marginTop: 16, marginBottom: 8, gap: 8 },
+  kpiFull: { width: '100%', marginBottom: 0 },
+  formToggle: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 8, paddingVertical: 8 },
+  formCard: { marginTop: 4 },
+  saveButton: { marginTop: 14, borderRadius: 14, paddingVertical: 14, alignItems: 'center' },
+  kpiRow: { flexDirection: 'row', gap: 8, marginTop: 12, marginBottom: 4 },
+  kpiCompact: { flex: 1, width: '30%', marginBottom: 0 },
   itemPad: { paddingHorizontal: 16, marginTop: 12 },
-  expenseTitle: { fontSize: 15 },
-  expenseAmount: { fontSize: 17, marginTop: 6 },
+  cardRow: { flexDirection: 'row', alignItems: 'center' },
+  cardText: { flex: 1, paddingRight: 8 },
+  deleteBtn: { width: 34, height: 34, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   loadMore: { textAlign: 'center', marginVertical: 14, fontSize: 12 },
 })
 
