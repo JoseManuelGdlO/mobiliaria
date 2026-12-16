@@ -2,7 +2,7 @@ import LottieView from 'lottie-react-native'
 import { useEffect, useRef, useState, useMemo } from 'react'
 import { ScrollView, Text, View, StyleSheet } from 'react-native'
 import RNPickerSelect from 'react-native-picker-select'
-import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons'
+import { ChevronDown } from 'lucide-react-native'
 import * as reportsService from '@services/reports'
 import Loading from '@components/loading'
 import AppCard from '@components/AppCard'
@@ -31,7 +31,7 @@ const Charts = (): JSX.Element => {
   )
 
   const PickerChevron = (): JSX.Element => (
-    <MaterialCommunityIcons name="chevron-down" size={22} color={colors.Morado100} />
+    <ChevronDown size={22} color={colors.Morado100} strokeWidth={2} />
   )
 
   useEffect(() => {

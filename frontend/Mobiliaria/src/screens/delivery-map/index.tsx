@@ -10,7 +10,7 @@ import DatePickerComponent from "@components/datepicker";
 import { Linking } from "react-native";
 import { io } from "socket.io-client";
 import useReduxUser from "@hooks/useReduxUser";
-import MaterialCommunityIcons from "react-native-vector-icons/MaterialCommunityIcons";
+import { Calendar, ChevronRight, Link, MapPin, Truck } from "lucide-react-native";
 import { ensureSocketUrl } from "@utils/remote-config";
 
 /** Convierte lat/lng del API a números válidos para MapView (evita NaN). Corrige par lat/lng invertido. */
@@ -193,7 +193,7 @@ const DeliveryMap = (): JSX.Element => {
             justifyContent: 'center',
           }}
         >
-          <MaterialCommunityIcons name="calendar-month-outline" size={24} color={colors.Morado100} />
+          <Calendar size={24} color={colors.Morado100} strokeWidth={2} />
         </View>
         <View style={{ flex: 1, marginLeft: 14 }}>
           <Text style={{ fontFamily: fonts.Inter.Medium, fontSize: 12, color: colors.gris300, letterSpacing: 0.2 }}>
@@ -203,7 +203,7 @@ const DeliveryMap = (): JSX.Element => {
             {getDatePipe()}
           </Text>
         </View>
-        <MaterialCommunityIcons name="chevron-right" size={24} color={colors.gris300} />
+        <ChevronRight size={24} color={colors.gris300} strokeWidth={2} />
       </TouchableOpacity>
       {url !== '' &&
         <TouchableOpacity
@@ -221,7 +221,7 @@ const DeliveryMap = (): JSX.Element => {
             borderBottomColor: `${colors.Morado100}22`,
           }}
         >
-          <MaterialCommunityIcons name="link-variant" size={20} color={colors.Morado100} style={{ marginRight: 10 }} />
+          <Link size={20} color={colors.Morado100} strokeWidth={2} style={{ marginRight: 10 }} />
           <Text style={{ color: colors.primario300, fontFamily: fonts.Inter.Medium, fontSize: 13, flex: 1 }} numberOfLines={2}>{url}</Text>
         </TouchableOpacity>}
       <View style={{ flex: 1, minHeight: 0 }}>
@@ -247,7 +247,7 @@ const DeliveryMap = (): JSX.Element => {
                       setUrl(item.url)
                     }}
                   >
-                    <MaterialCommunityIcons name="map-marker" size={40} color={colors.Morado100} />
+                    <MapPin size={40} color={colors.Morado100} strokeWidth={2} />
                   </Marker>
                   )
                 })
@@ -288,7 +288,7 @@ const DeliveryMap = (): JSX.Element => {
                           elevation: 4,
                         }}
                       >
-                        <MaterialCommunityIcons name="truck" size={26} color={colors.white} />
+                        <Truck size={26} color="#FFFFFF" strokeWidth={2} />
                       </View>
                     </View>
                   </Marker>

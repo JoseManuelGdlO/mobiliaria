@@ -13,7 +13,32 @@ import ConfirmDialog, { ConfirmDialogTone } from "@components/ConfirmDialog";
 import { useNavigation } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import PrimaryButton from "@components/PrimaryButton";
-import MaterialCommunityIcons from "react-native-vector-icons/MaterialCommunityIcons";
+import {
+    Archive,
+    Banknote,
+    BanknoteX,
+    Box,
+    CalendarHeart,
+    ChartLine,
+    CircleCheck,
+    CirclePlus,
+    Clock,
+    ExternalLink,
+    FilePlus,
+    FileText,
+    History,
+    MapPin,
+    MapPinned,
+    MessageSquare,
+    PackageCheck,
+    PackageOpen,
+    Pencil,
+    Phone,
+    Trash2,
+    Truck,
+    UserPen,
+    Warehouse,
+} from "lucide-react-native";
 import SelectStreetMap from "@components/select-street-map";
 import HistoryEvent from "@components/history";
 import AppCard from "@components/AppCard";
@@ -111,7 +136,7 @@ const EventDetail = ({
         return (
             <View style={styles.itemRow}>
                 <View style={{ flex: 1, paddingRight: 8, flexDirection: 'row', alignItems: 'flex-start' }}>
-                    <MaterialCommunityIcons name="cube-outline" size={20} color={colors.Morado100} style={{ marginRight: 10, marginTop: 1 }} />
+                    <Box size={20} color={colors.Morado100} strokeWidth={2} style={{ marginRight: 10, marginTop: 1 }} />
                     <View style={{ flex: 1 }}>
                     <Text style={{ color: colors.Griss50, fontFamily: fonts.Inter.SemiBold, fontSize: 15 }}>
                         {item.nombre_mob ? item.nombre_mob : item.nombre}
@@ -132,7 +157,7 @@ const EventDetail = ({
                     hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                     style={{ flexDirection: 'row', alignItems: 'center' }}
                 >
-                    <MaterialCommunityIcons name="trash-can-outline" size={18} color={colors.red} />
+                    <Trash2 size={18} color={colors.red} strokeWidth={2} />
                     <Text style={{ fontFamily: fonts.Inter.SemiBold, fontSize: 13, color: colors.red, marginLeft: 4 }}>Eliminar</Text>
                 </TouchableOpacity>
             </View>
@@ -292,11 +317,11 @@ const EventDetail = ({
                     >
                         {(
                             [
-                                { key: 'evento' as const, label: 'Evento', icon: 'calendar-star' },
-                                { key: 'pagos' as const, label: 'Pagos', icon: 'cash-multiple' },
-                                { key: 'material' as const, label: 'Material', icon: 'warehouse' },
-                            ] as const
-                        ).map(({ key, label, icon }) => {
+                                { key: 'evento' as const, label: 'Evento', Icon: CalendarHeart },
+                                { key: 'pagos' as const, label: 'Pagos', Icon: Banknote },
+                                { key: 'material' as const, label: 'Material', Icon: Warehouse },
+                            ]
+                        ).map(({ key, label, Icon }) => {
                             const active = detailTab === key
                             return (
                                 <TouchableOpacity
@@ -314,10 +339,10 @@ const EventDetail = ({
                                         backgroundColor: active ? colors.Morado600 : 'transparent',
                                     }}
                                 >
-                                    <MaterialCommunityIcons
-                                        name={icon}
+                                    <Icon
                                         size={18}
                                         color={active ? LABEL_ON_SOLID : colors.gris300}
+                                        strokeWidth={2}
                                         style={{ marginRight: 6 }}
                                     />
                                     <Text
@@ -351,7 +376,7 @@ const EventDetail = ({
                                     borderColor: `${colors.Morado100}55`,
                                 }}
                             >
-                                <MaterialCommunityIcons name="calendar-star" size={44} color={colors.Morado100} />
+                                <CalendarHeart size={44} color={colors.Morado100} strokeWidth={1.75} />
                             </View>
                             <View style={{ flex: 1, paddingLeft: 14, paddingTop: 2 }}>
                                 <Text style={{ fontFamily: fonts.Inter.SemiBold, fontSize: 22, color: colors.Griss50, lineHeight: 28 }} numberOfLines={3}>
@@ -361,14 +386,14 @@ const EventDetail = ({
                                     {event?.event?.nombre_evento}
                                 </Text>
                                 <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 8 }}>
-                                    <MaterialCommunityIcons name="phone-outline" size={18} color={colors.gris300} />
+                                    <Phone size={18} color={colors.gris300} strokeWidth={2} />
                                     <Text style={{ fontFamily: fonts.Inter.Regular, fontSize: 14, color: colors.gris300, marginLeft: 6 }}>
                                         {event?.event?.telefono_titular_evento}
                                     </Text>
                                 </View>
                                 {Boolean(event?.event?.repartidor_nombre) && (
                                     <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 8 }}>
-                                        <MaterialCommunityIcons name="truck-delivery-outline" size={18} color={colors.gris300} />
+                                        <Truck size={18} color={colors.gris300} strokeWidth={2} />
                                         <Text style={{ fontFamily: fonts.Inter.Regular, fontSize: 14, color: colors.gris300, marginLeft: 6 }}>
                                             Repartidor: {event?.event?.repartidor_nombre}
                                         </Text>
@@ -386,7 +411,7 @@ const EventDetail = ({
                                         alignItems: 'center',
                                     }}
                                 >
-                                    <MaterialCommunityIcons name="pencil" size={18} color={LABEL_ON_SOLID} />
+                                    <Pencil size={18} color={LABEL_ON_SOLID} strokeWidth={2} />
                                     <Text style={{ fontFamily: fonts.Inter.SemiBold, fontSize: 15, color: LABEL_ON_SOLID, marginLeft: 8 }}>
                                         Editar evento
                                     </Text>
@@ -395,7 +420,7 @@ const EventDetail = ({
                         </View>
                         <View style={{ marginTop: 14, paddingTop: 14, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: `${colors.Griss50}18` }}>
                             <View style={{ flexDirection: 'row', alignItems: 'flex-start' }}>
-                                <MaterialCommunityIcons name="map-marker-outline" size={22} color={colors.Morado100} style={{ marginRight: 8, marginTop: 2 }} />
+                                <MapPin size={22} color={colors.Morado100} strokeWidth={2} style={{ marginRight: 8, marginTop: 2 }} />
                                 <Text style={{ color: colors.Morado100, fontFamily: fonts.Inter.Medium, fontSize: 15, lineHeight: 22, flex: 1 }}>
                                     {event?.event?.direccion_evento}
                                 </Text>
@@ -405,14 +430,14 @@ const EventDetail = ({
                                     onPress={() => Linking.openURL(event?.event?.url ?? '')}
                                     style={{ flexDirection: 'row', alignItems: 'center', marginTop: 10 }}
                                 >
-                                    <MaterialCommunityIcons name="open-in-new" size={18} color={colors.primario300} />
+                                    <ExternalLink size={18} color={colors.primario300} strokeWidth={2} />
                                     <Text style={{ color: colors.primario300, fontFamily: fonts.Inter.SemiBold, fontSize: 14, marginLeft: 6 }} numberOfLines={2}>
                                         Ver en mapa
                                     </Text>
                                 </TouchableOpacity>
                             )}
                             <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 12 }}>
-                                <MaterialCommunityIcons name="clock-outline" size={20} color={colors.gris300} />
+                                <Clock size={20} color={colors.gris300} strokeWidth={2} />
                                 <Text style={{ fontFamily: fonts.Inter.Regular, fontSize: 14, color: colors.gris300, marginLeft: 8 }}>
                                     {event?.event?.fecha_envio_evento.split('T')[0]} · {event?.event?.hora_envio_evento}
                                 </Text>
@@ -430,11 +455,11 @@ const EventDetail = ({
                                         justifyContent: 'center',
                                     }}
                                 >
-                                    <MaterialCommunityIcons
-                                        name={event?.event?.entregado === 0 ? 'truck-delivery-outline' : 'truck-check'}
-                                        size={22}
-                                        color={LABEL_ON_SOLID}
-                                    />
+                                    {event?.event?.entregado === 0 ? (
+                                        <Truck size={22} color={LABEL_ON_SOLID} strokeWidth={2} />
+                                    ) : (
+                                        <CircleCheck size={22} color={LABEL_ON_SOLID} strokeWidth={2} />
+                                    )}
                                 </View>
                                 <View
                                     style={{
@@ -461,11 +486,11 @@ const EventDetail = ({
                                         justifyContent: 'center',
                                     }}
                                 >
-                                    <MaterialCommunityIcons
-                                        name={event?.event?.recolectado === 0 ? 'package-variant' : 'package-variant-closed'}
-                                        size={22}
-                                        color={LABEL_ON_SOLID}
-                                    />
+                                    {event?.event?.recolectado === 0 ? (
+                                        <PackageOpen size={22} color={LABEL_ON_SOLID} strokeWidth={2} />
+                                    ) : (
+                                        <PackageCheck size={22} color={LABEL_ON_SOLID} strokeWidth={2} />
+                                    )}
                                 </View>
                                 <View
                                     style={{
@@ -493,11 +518,11 @@ const EventDetail = ({
                                     alignItems: 'center',
                                 }}
                             >
-                                <MaterialCommunityIcons
-                                    name={event?.event?.entregado === 0 ? 'truck-fast' : 'archive-arrow-down'}
-                                    size={18}
-                                    color={LABEL_ON_SOLID}
-                                />
+                                {event?.event?.entregado === 0 ? (
+                                    <Truck size={18} color={LABEL_ON_SOLID} strokeWidth={2} />
+                                ) : (
+                                    <Archive size={18} color={LABEL_ON_SOLID} strokeWidth={2} />
+                                )}
                                 <Text style={{ fontFamily: fonts.Inter.SemiBold, fontSize: 13, color: LABEL_ON_SOLID, marginLeft: 8 }}>
                                     {event?.event?.entregado === 0 ? 'Entregar' : 'Recolectar'}
                                 </Text>
@@ -505,11 +530,11 @@ const EventDetail = ({
                         </View>
                         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', width: '100%', marginTop: 8, flexWrap: 'wrap' }}>
                             <View style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 4 }}>
-                                <MaterialCommunityIcons
-                                    name={seeHistory ? 'history' : 'text-box-outline'}
-                                    size={24}
-                                    color={colors.Morado100}
-                                />
+                                {seeHistory ? (
+                                    <History size={24} color={colors.Morado100} strokeWidth={2} />
+                                ) : (
+                                    <FileText size={24} color={colors.Morado100} strokeWidth={2} />
+                                )}
                                 <Text style={{ fontFamily: fonts.Inter.SemiBold, fontSize: 18, color: colors.Griss50, marginLeft: 8 }}>
                                     {seeHistory ? 'Historial' : 'Observaciones'}
                                 </Text>
@@ -555,7 +580,7 @@ const EventDetail = ({
                                             flexDirection: 'row',
                                         }}
                                     >
-                                        <MaterialCommunityIcons name="note-plus-outline" size={16} color={LABEL_ON_SOLID} />
+                                        <FilePlus size={16} color={LABEL_ON_SOLID} strokeWidth={2} />
                                         <Text style={{ fontFamily: fonts.Inter.SemiBold, fontSize: 13, color: LABEL_ON_SOLID, marginLeft: 6 }}>Agregar obs.</Text>
                                     </TouchableOpacity>
                                 )}
@@ -574,11 +599,11 @@ const EventDetail = ({
                                         flexDirection: 'row',
                                     }}
                                 >
-                                    <MaterialCommunityIcons
-                                        name={seeHistory ? 'comment-outline' : 'history'}
-                                        size={16}
-                                        color={LABEL_ON_SOLID}
-                                    />
+                                    {seeHistory ? (
+                                        <MessageSquare size={16} color={LABEL_ON_SOLID} strokeWidth={2} />
+                                    ) : (
+                                        <History size={16} color={LABEL_ON_SOLID} strokeWidth={2} />
+                                    )}
                                     <Text style={{ fontFamily: fonts.Inter.SemiBold, fontSize: 13, color: LABEL_ON_SOLID, marginLeft: 6 }}>
                                         {seeHistory ? 'Ver observaciones' : 'Historial'}
                                     </Text>
@@ -620,7 +645,7 @@ const EventDetail = ({
                         {event?.payments && event.payments.length > 0 ? (
                         <AppCard>
                             <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 12 }}>
-                                <MaterialCommunityIcons name="cash-multiple" size={26} color={colors.Morado100} />
+                                <Banknote size={26} color={colors.Morado100} strokeWidth={2} />
                                 <Text style={{ fontFamily: fonts.Inter.SemiBold, fontSize: 22, color: colors.Griss50, marginLeft: 10 }}>
                                     Seguimiento al pago
                                 </Text>
@@ -732,7 +757,7 @@ const EventDetail = ({
                                         alignSelf: layout.isTablet ? 'auto' : 'center',
                                     }}
                                 >
-                                    <MaterialCommunityIcons name="chart-timeline-variant" size={56} color={colors.Morado100} />
+                                    <ChartLine size={56} color={colors.Morado100} strokeWidth={1.75} />
                                 </View>
                             </View>
                             <View style={{ marginTop: 16, paddingTop: 16, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: `${colors.Griss50}18` }}>
@@ -791,7 +816,7 @@ const EventDetail = ({
                         ) : (
                             <AppCard>
                                 <View style={{ alignItems: 'center', paddingVertical: 28, paddingHorizontal: 12 }}>
-                                    <MaterialCommunityIcons name="cash-off" size={48} color={colors.gris400} />
+                                    <BanknoteX size={48} color={colors.gris400} strokeWidth={1.75} />
                                     <Text
                                         style={{
                                             fontFamily: fonts.Inter.SemiBold,
@@ -823,7 +848,7 @@ const EventDetail = ({
                 <View style={{ paddingHorizontal: layout.contentHorizontalPadding, paddingTop: 0, paddingBottom: 24 }}>
                     <AppCard>
                         <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 10 }}>
-                            <MaterialCommunityIcons name="warehouse" size={26} color={colors.Morado100} />
+                            <Warehouse size={26} color={colors.Morado100} strokeWidth={2} />
                             <Text style={{ fontFamily: fonts.Inter.SemiBold, fontSize: 22, color: colors.Griss50, marginLeft: 10 }}>
                                 Material
                             </Text>
@@ -839,7 +864,7 @@ const EventDetail = ({
                             keyExtractor={keyExtractor}
                             ListFooterComponent={() => (
                                 <TouchableOpacity onPress={addItems} style={{ justifyContent: 'center', alignItems: 'center', paddingVertical: 16, flexDirection: 'row' }}>
-                                    <MaterialCommunityIcons name="plus-circle-outline" size={22} color={colors.primario300} />
+                                    <CirclePlus size={22} color={colors.primario300} strokeWidth={2} />
                                     <Text style={{ fontFamily: fonts.Inter.SemiBold, color: colors.primario300, fontSize: 16, marginLeft: 8 }}>
                                         Agregar material
                                     </Text>
@@ -870,7 +895,7 @@ const EventDetail = ({
                     elevation: 20,
                 }}
             >
-                <MaterialCommunityIcons name="delete-outline" size={22} color={LABEL_ON_SOLID} />
+                <Trash2 size={22} color={LABEL_ON_SOLID} strokeWidth={2} />
                 <Text style={{ fontFamily: fonts.Inter.SemiBold, color: LABEL_ON_SOLID, fontSize: 17, marginLeft: 10 }}>Eliminar evento</Text>
             </TouchableOpacity>
             {loading && (
@@ -932,13 +957,14 @@ const EventDetail = ({
                             }}
                         >
                             <ScrollView
-                                style={{ paddingHorizontal: 18, paddingTop: 18 }}
+                                style={{ paddingHorizontal: 18, paddingTop: 18, maxHeight: layout.modalMaxHeight - 40 }}
                                 contentContainerStyle={{ paddingBottom: 12 }}
                                 showsVerticalScrollIndicator={false}
                                 keyboardShouldPersistTaps="handled"
+                                keyboardDismissMode="none"
                             >
                                 <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                                    <MaterialCommunityIcons name="account-edit-outline" size={30} color={colors.Morado100} />
+                                    <UserPen size={30} color={colors.Morado100} strokeWidth={2} />
                                     <Text style={{ fontFamily: fonts.Inter.SemiBold, fontSize: 22, color: colors.Griss50, marginLeft: 10 }}>
                                         Editar evento
                                     </Text>
@@ -1038,7 +1064,7 @@ const EventDetail = ({
                                         flexDirection: 'row',
                                     }}
                                 >
-                                    <MaterialCommunityIcons name="map-search-outline" size={20} color={LABEL_ON_SOLID} />
+                                    <MapPinned size={20} color={LABEL_ON_SOLID} strokeWidth={2} />
                                     <Text style={{ fontFamily: fonts.Inter.SemiBold, fontSize: 15, color: LABEL_ON_SOLID, marginLeft: 8 }}>
                                         Modificar mapa{latLon && latLon.lat ? ' · listo' : ''}
                                     </Text>

@@ -27,7 +27,19 @@ import ConfirmDialog from '@components/ConfirmDialog'
 import RNPickerSelect from 'react-native-picker-select'
 import SelectStreetMap from '@components/select-street-map'
 import MultiSelect from 'react-native-multiple-select'
-import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons'
+import {
+    Banknote,
+    CalendarHeart,
+    CalendarSync,
+    ChevronDown,
+    ChevronUp,
+    CirclePlus,
+    Clock,
+    MapPin,
+    MapPinned,
+    Package,
+    X,
+} from 'lucide-react-native'
 import AppCard from '@components/AppCard'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { createAppPickerSelectStyle } from '@utils/pickerSelectTheme'
@@ -122,7 +134,7 @@ const AddEvent = ({ route }: StackScreenProps<NavigationScreens, 'AddEvent'>): J
     )
 
     const PickerChevron = (): JSX.Element => (
-        <MaterialCommunityIcons name="chevron-down" size={22} color={colors.Morado100} />
+        <ChevronDown size={22} color={colors.Morado100} strokeWidth={2} />
     )
 
     const submit = async () => {
@@ -316,13 +328,12 @@ const AddEvent = ({ route }: StackScreenProps<NavigationScreens, 'AddEvent'>): J
                             onPress={() => toggleAccordion('datos')}
                             style={{ flexDirection: 'row', alignItems: 'center', padding: 14 }}
                         >
-                            <MaterialCommunityIcons
-                                name={accordion.datos ? 'chevron-up' : 'chevron-down'}
-                                size={22}
-                                color={colors.Morado100}
-                                style={{ marginRight: 8 }}
-                            />
-                            <MaterialCommunityIcons name="calendar-star" size={24} color={colors.Morado100} style={{ marginRight: 10 }} />
+                            {accordion.datos ? (
+                                <ChevronUp size={22} color={colors.Morado100} strokeWidth={2} style={{ marginRight: 8 }} />
+                            ) : (
+                                <ChevronDown size={22} color={colors.Morado100} strokeWidth={2} style={{ marginRight: 8 }} />
+                            )}
+                            <CalendarHeart size={24} color={colors.Morado100} strokeWidth={2} style={{ marginRight: 10 }} />
                             <View style={{ flex: 1 }}>
                                 <Text style={{ fontFamily: fonts.Inter.SemiBold, fontSize: 17, color: colors.Griss50 }}>Datos del evento</Text>
                                 <Text style={{ fontFamily: fonts.Inter.Regular, fontSize: 13, color: colors.gris300, marginTop: 4 }} numberOfLines={2}>
@@ -380,13 +391,12 @@ const AddEvent = ({ route }: StackScreenProps<NavigationScreens, 'AddEvent'>): J
                             onPress={() => toggleAccordion('ubicacion')}
                             style={{ flexDirection: 'row', alignItems: 'center', padding: 14 }}
                         >
-                            <MaterialCommunityIcons
-                                name={accordion.ubicacion ? 'chevron-up' : 'chevron-down'}
-                                size={22}
-                                color={colors.Morado100}
-                                style={{ marginRight: 8 }}
-                            />
-                            <MaterialCommunityIcons name="map-marker-outline" size={24} color={colors.Morado100} style={{ marginRight: 10 }} />
+                            {accordion.ubicacion ? (
+                                <ChevronUp size={22} color={colors.Morado100} strokeWidth={2} style={{ marginRight: 8 }} />
+                            ) : (
+                                <ChevronDown size={22} color={colors.Morado100} strokeWidth={2} style={{ marginRight: 8 }} />
+                            )}
+                            <MapPin size={24} color={colors.Morado100} strokeWidth={2} style={{ marginRight: 10 }} />
                             <View style={{ flex: 1 }}>
                                 <Text style={{ fontFamily: fonts.Inter.SemiBold, fontSize: 17, color: colors.Griss50 }}>Ubicación</Text>
                                 <Text style={{ fontFamily: fonts.Inter.Regular, fontSize: 13, color: colors.gris300, marginTop: 4 }} numberOfLines={2}>
@@ -417,7 +427,7 @@ const AddEvent = ({ route }: StackScreenProps<NavigationScreens, 'AddEvent'>): J
                                 paddingVertical: 12,
                             }}
                         >
-                            <MaterialCommunityIcons name="map-search-outline" size={20} color={LABEL_ON_SOLID} />
+                            <MapPinned size={20} color={LABEL_ON_SOLID} strokeWidth={2} />
                             <Text style={{ fontFamily: fonts.Inter.SemiBold, fontSize: 15, color: LABEL_ON_SOLID, marginLeft: 8 }}>
                                 Ubicar en el mapa
                             </Text>
@@ -447,13 +457,12 @@ const AddEvent = ({ route }: StackScreenProps<NavigationScreens, 'AddEvent'>): J
                                 onPress={() => toggleAccordion('recurrente')}
                                 style={{ flexDirection: 'row', alignItems: 'center', flex: 1, marginRight: 8 }}
                             >
-                                <MaterialCommunityIcons
-                                    name={accordion.recurrente ? 'chevron-up' : 'chevron-down'}
-                                    size={22}
-                                    color={colors.Morado100}
-                                    style={{ marginRight: 8 }}
-                                />
-                                <MaterialCommunityIcons name="calendar-repeat" size={22} color={colors.Morado100} />
+                                {accordion.recurrente ? (
+                                    <ChevronUp size={22} color={colors.Morado100} strokeWidth={2} style={{ marginRight: 8 }} />
+                                ) : (
+                                    <ChevronDown size={22} color={colors.Morado100} strokeWidth={2} style={{ marginRight: 8 }} />
+                                )}
+                                <CalendarSync size={22} color={colors.Morado100} strokeWidth={2} />
                                 <View style={{ marginLeft: 8, flex: 1 }}>
                                     <Text style={{ fontFamily: fonts.Inter.SemiBold, fontSize: 16, color: colors.Griss50 }}>Evento recurrente</Text>
                                     <Text style={{ fontFamily: fonts.Inter.Regular, fontSize: 12, color: colors.gris300, marginTop: 2 }}>
@@ -557,13 +566,12 @@ const AddEvent = ({ route }: StackScreenProps<NavigationScreens, 'AddEvent'>): J
                             onPress={() => toggleAccordion('fechas')}
                             style={{ flexDirection: 'row', alignItems: 'center', padding: 14 }}
                         >
-                            <MaterialCommunityIcons
-                                name={accordion.fechas ? 'chevron-up' : 'chevron-down'}
-                                size={22}
-                                color={colors.Morado100}
-                                style={{ marginRight: 8 }}
-                            />
-                            <MaterialCommunityIcons name="clock-outline" size={24} color={colors.Morado100} style={{ marginRight: 10 }} />
+                            {accordion.fechas ? (
+                                <ChevronUp size={22} color={colors.Morado100} strokeWidth={2} style={{ marginRight: 8 }} />
+                            ) : (
+                                <ChevronDown size={22} color={colors.Morado100} strokeWidth={2} style={{ marginRight: 8 }} />
+                            )}
+                            <Clock size={24} color={colors.Morado100} strokeWidth={2} style={{ marginRight: 10 }} />
                             <View style={{ flex: 1 }}>
                                 <Text style={{ fontFamily: fonts.Inter.SemiBold, fontSize: 17, color: colors.Griss50 }}>Fechas y avisos</Text>
                                 <Text style={{ fontFamily: fonts.Inter.Regular, fontSize: 13, color: colors.gris300, marginTop: 4 }} numberOfLines={2}>
@@ -637,13 +645,12 @@ const AddEvent = ({ route }: StackScreenProps<NavigationScreens, 'AddEvent'>): J
                             onPress={() => toggleAccordion('cobro')}
                             style={{ flexDirection: 'row', alignItems: 'center', padding: 14 }}
                         >
-                            <MaterialCommunityIcons
-                                name={accordion.cobro ? 'chevron-up' : 'chevron-down'}
-                                size={22}
-                                color={colors.Morado100}
-                                style={{ marginRight: 8 }}
-                            />
-                            <MaterialCommunityIcons name="cash-multiple" size={24} color={colors.Morado100} style={{ marginRight: 10 }} />
+                            {accordion.cobro ? (
+                                <ChevronUp size={22} color={colors.Morado100} strokeWidth={2} style={{ marginRight: 8 }} />
+                            ) : (
+                                <ChevronDown size={22} color={colors.Morado100} strokeWidth={2} style={{ marginRight: 8 }} />
+                            )}
+                            <Banknote size={24} color={colors.Morado100} strokeWidth={2} style={{ marginRight: 10 }} />
                             <View style={{ flex: 1 }}>
                                 <Text style={{ fontFamily: fonts.Inter.SemiBold, fontSize: 17, color: colors.Griss50 }}>Cobro</Text>
                                 <Text style={{ fontFamily: fonts.Inter.Regular, fontSize: 13, color: colors.gris300, marginTop: 4 }} numberOfLines={1}>
@@ -744,13 +751,12 @@ const AddEvent = ({ route }: StackScreenProps<NavigationScreens, 'AddEvent'>): J
                                 onPress={() => toggleAccordion('material')}
                                 style={{ flexDirection: 'row', alignItems: 'center', padding: 14 }}
                             >
-                                <MaterialCommunityIcons
-                                    name={accordion.material ? 'chevron-up' : 'chevron-down'}
-                                    size={22}
-                                    color={colors.Morado100}
-                                    style={{ marginRight: 8 }}
-                                />
-                                <MaterialCommunityIcons name="package-variant-closed" size={24} color={colors.Morado100} style={{ marginRight: 10 }} />
+                                {accordion.material ? (
+                                    <ChevronUp size={22} color={colors.Morado100} strokeWidth={2} style={{ marginRight: 8 }} />
+                                ) : (
+                                    <ChevronDown size={22} color={colors.Morado100} strokeWidth={2} style={{ marginRight: 8 }} />
+                                )}
+                                <Package size={24} color={colors.Morado100} strokeWidth={2} style={{ marginRight: 10 }} />
                                 <View style={{ flex: 1 }}>
                                     <Text style={{ fontFamily: fonts.Inter.SemiBold, fontSize: 17, color: colors.Griss50 }}>Resumen de material</Text>
                                     <Text style={{ fontFamily: fonts.Inter.Regular, fontSize: 13, color: colors.gris300, marginTop: 4 }}>
@@ -803,7 +809,7 @@ const AddEvent = ({ route }: StackScreenProps<NavigationScreens, 'AddEvent'>): J
                                     marginTop: 4,
                                 }}
                             >
-                                <MaterialCommunityIcons name="plus-circle-outline" size={22} color={colors.primario300} />
+                                <CirclePlus size={22} color={colors.primario300} strokeWidth={2} />
                                 <Text style={{ fontFamily: fonts.Inter.SemiBold, fontSize: 16, color: colors.primario300, marginLeft: 8 }}>
                                     Agregar o quitar material
                                 </Text>
@@ -866,7 +872,7 @@ const AddEvent = ({ route }: StackScreenProps<NavigationScreens, 'AddEvent'>): J
                             backgroundColor: `${colors.red}18`,
                         }}
                     >
-                        <MaterialCommunityIcons name="close" size={24} color={colors.red} />
+                        <X size={24} color={colors.red} strokeWidth={2} />
                     </TouchableOpacity>
                 </View>
             </View>

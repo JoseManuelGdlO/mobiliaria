@@ -18,7 +18,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native'
-import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons'
+import { Calendar, ChevronDown, ChevronRight, Clock } from 'lucide-react-native'
 import RNPickerSelect from 'react-native-picker-select'
 import Toast from 'react-native-toast-message'
 
@@ -54,7 +54,7 @@ const RoutePlanning = (): JSX.Element => {
   )
 
   const PickerChevron = (): JSX.Element => (
-    <MaterialCommunityIcons name="chevron-down" size={22} color={colors.Morado100} />
+    <ChevronDown size={22} color={colors.Morado100} strokeWidth={2} />
   )
 
   const ymd = useMemo(() => getLocalYmd(date), [date])
@@ -189,7 +189,7 @@ const RoutePlanning = (): JSX.Element => {
             {item.direccion_evento}
           </Text>
           <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 8 }}>
-            <MaterialCommunityIcons name="clock-outline" size={16} color={colors.gris300} />
+            <Clock size={16} color={colors.gris300} strokeWidth={2} />
             <Text style={{ fontFamily: fonts.Inter.Regular, fontSize: 13, color: colors.gris300, marginLeft: 6 }}>
               {timeStr(item.hora_envio_evento)}
             </Text>
@@ -244,7 +244,7 @@ const RoutePlanning = (): JSX.Element => {
             justifyContent: 'center',
           }}
         >
-          <MaterialCommunityIcons name="calendar-month-outline" size={24} color={colors.Morado100} />
+          <Calendar size={24} color={colors.Morado100} strokeWidth={2} />
         </View>
         <View style={{ flex: 1, marginLeft: 14 }}>
           <Text
@@ -256,7 +256,7 @@ const RoutePlanning = (): JSX.Element => {
             {dateLabel}
           </Text>
         </View>
-        <MaterialCommunityIcons name="chevron-right" size={22} color={colors.gris300} />
+        <ChevronRight size={22} color={colors.gris300} strokeWidth={2} />
       </TouchableOpacity>
 
       <DatePickerComponent
