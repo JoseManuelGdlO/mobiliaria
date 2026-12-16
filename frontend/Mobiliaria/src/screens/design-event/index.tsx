@@ -1,17 +1,40 @@
-import React, { useMemo, useState } from 'react';
+import React, { useState } from 'react';
 import { ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
-import RNPickerSelect from 'react-native-picker-select';
-import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
+import { ChevronDown, ChevronUp, Sofa } from 'lucide-react-native';
 import Toast from 'react-native-toast-message';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@hooks/useTheme';
 import AppCard from '@components/AppCard';
 import * as designService from '@services/design';
-import { createAppPickerSelectStyle } from '@utils/pickerSelectTheme';
 import { designAnalyticsEvents, trackDesignEvent } from '@utils/design-analytics';
 
+const EVENT_TYPES = [
+  { label: 'Social', value: 'social' },
+  { label: 'Boda', value: 'boda' },
+  { label: 'Corporativo', value: 'corporativo' },
+];
+
+const STYLES = [
+  { label: 'Boho', value: 'boho' },
+  { label: 'Minimal', value: 'minimal' },
+  { label: 'Corporativo elegante', value: 'corporativo' },
+  { label: 'Clásico', value: 'clasico' },
+];
+
+const SPACES = [
+  { label: 'Cualquiera', value: '' },
+  { label: 'Interior', value: 'indoor' },
+  { label: 'Exterior', value: 'outdoor' },
+  { label: 'Ambos', value: 'both' },
+];
+
 const DesignEvent = (): JSX.Element => {
-  const { colors, fonts } = useTheme();
+  const { colors, fonts, mode } = useTheme();
+  const insets = useSafeAreaInsets();
+  const accent = mode === 'light' ? colors.Morado600 : colors.Morado100;
   const [loading, setLoading] = useState(false);
+  const [openMenu, setOpenMenu] = useState<'event' | 'style' | null>(null);
+  const [refineOpen, setRefineOpen] = useState(false);
   const [eventType, setEventType] = useState('social');
   const [style, setStyle] = useState('boho');
   const [guestCount, setGuestCount] = useState('80');
@@ -31,8 +54,6 @@ const DesignEvent = (): JSX.Element => {
       trackDesignEvent(designAnalyticsEvents.flowAbandoned);
     };
   }, []);
-
-  const pickerSelectStyles = useMemo(() => createAppPickerSelectStyle(colors, fonts), [colors, fonts]);
 
   const getErrorLogData = (error: any) => ({
     message: error?.message,
@@ -120,150 +141,241 @@ const DesignEvent = (): JSX.Element => {
     }
   };
 
+  const fieldBox = {
+    borderWidth: 1,
+    borderColor: `${colors.Griss50}22`,
+    backgroundColor: colors.background_parts.feedCard,
+    borderRadius: 12,
+    paddingHorizontal: 12,
+  };
+  const fieldStyle = {
+    ...fieldBox,
+    color: colors.Griss50,
+    fontFamily: fonts.Inter.Regular,
+    fontSize: 16,
+    paddingVertical: 12,
+  };
+
+  const menu = (
+    id: 'event' | 'style',
+    value: string,
+    items: { label: string, value: string }[],
+    onSelect: (next: string) => void,
+  ): JSX.Element => {
+    const open = openMenu === id
+    const current = items.find((item) => item.value === value)?.label ?? 'Selecciona'
+    return (
+      <View>
+        <TouchableOpacity
+          onPress={() => setOpenMenu(open ? null : id)}
+          style={[fieldBox, { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 12 }]}
+        >
+          <Text style={{ color: colors.Griss50, fontFamily: fonts.Inter.Regular, fontSize: 16 }}>{current}</Text>
+          {open
+            ? <ChevronUp size={18} color={colors.gris300} strokeWidth={2.25} />
+            : <ChevronDown size={18} color={colors.gris300} strokeWidth={2.25} />}
+        </TouchableOpacity>
+        {open && (
+          <View style={{ marginTop: 6, borderRadius: 12, overflow: 'hidden', borderWidth: 1, borderColor: `${colors.Griss50}22`, backgroundColor: colors.background_parts.feedCard }}>
+            {items.map((item) => {
+              const selected = item.value === value
+              return (
+                <TouchableOpacity
+                  key={item.value}
+                  onPress={() => { onSelect(item.value); setOpenMenu(null); }}
+                  style={{ paddingHorizontal: 14, paddingVertical: 13, backgroundColor: selected ? `${colors.Morado600}16` : 'transparent' }}
+                >
+                  <Text style={{ color: selected ? accent : colors.Griss50, fontFamily: selected ? fonts.Inter.SemiBold : fonts.Inter.Regular, fontSize: 16 }}>
+                    {item.label}
+                  </Text>
+                </TouchableOpacity>
+              )
+            })}
+          </View>
+        )}
+      </View>
+    )
+  }
+
+  const choice = (label: string, selected: boolean, onPress: () => void): JSX.Element => (
+    <TouchableOpacity
+      key={label}
+      onPress={onPress}
+      style={{
+        paddingHorizontal: 14,
+        paddingVertical: 10,
+        borderRadius: 999,
+        backgroundColor: selected ? colors.Morado600 : colors.background_parts.feedCard,
+        borderWidth: 1,
+        borderColor: selected ? colors.Morado600 : `${colors.Griss50}22`,
+      }}
+    >
+      <Text style={{ color: selected ? '#FFFFFF' : colors.Griss50, fontFamily: selected ? fonts.Inter.SemiBold : fonts.Inter.Medium, fontSize: 14 }}>
+        {label}
+      </Text>
+    </TouchableOpacity>
+  );
+
   return (
     <View style={{ flex: 1, backgroundColor: colors.DarkViolet300 }}>
-      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 48 }} showsVerticalScrollIndicator={false}>
-        <AppCard>
-          <Text style={{ color: colors.Griss50, fontFamily: fonts.Inter.SemiBold, fontSize: 18 }}>
-            Diseña tu evento
+      <ScrollView
+        contentContainerStyle={{ padding: 16, paddingBottom: insets.bottom + 32 }}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="always"
+        keyboardDismissMode="none"
+      >
+        <Text style={{ color: colors.Griss50, fontFamily: fonts.Inter.SemiBold, fontSize: 22 }}>
+          Diseña tu evento
+        </Text>
+        <Text style={{ color: colors.gris300, fontFamily: fonts.Inter.Regular, fontSize: 14, lineHeight: 20, marginTop: 6, maxWidth: 340 }}>
+          Tipo, estilo y tamaño bastan para armar la propuesta. El resto puede esperar.
+        </Text>
+
+        <Text style={{ color: colors.gris300, fontFamily: fonts.Inter.Medium, fontSize: 13, marginTop: 22, marginBottom: 6 }}>
+          Qué se celebra
+        </Text>
+        {menu('event', eventType, EVENT_TYPES, setEventType)}
+
+        <Text style={{ color: colors.gris300, fontFamily: fonts.Inter.Medium, fontSize: 13, marginTop: 16, marginBottom: 6 }}>
+          Cómo se ve
+        </Text>
+        {menu('style', style, STYLES, setStyle)}
+
+        <View style={{ flexDirection: 'row', gap: 10, marginTop: 22 }}>
+          <View style={{ flex: 1 }}>
+            <Text style={{ color: colors.gris300, fontFamily: fonts.Inter.Medium, fontSize: 13, marginBottom: 6 }}>Invitados</Text>
+            <TextInput
+              value={guestCount}
+              onChangeText={setGuestCount}
+              keyboardType="number-pad"
+              style={fieldStyle}
+            />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={{ color: colors.gris300, fontFamily: fonts.Inter.Medium, fontSize: 13, marginBottom: 6 }}>Presupuesto</Text>
+            <TextInput
+              value={budget}
+              onChangeText={setBudget}
+              keyboardType="number-pad"
+              style={fieldStyle}
+            />
+          </View>
+        </View>
+
+        <TouchableOpacity
+          onPress={() => setRefineOpen((open) => !open)}
+          style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 22, paddingVertical: 4 }}
+        >
+          <Text style={{ color: colors.Griss50, fontFamily: fonts.Inter.SemiBold, fontSize: 15 }}>
+            Afinar mobiliario
           </Text>
-          <Text style={{ color: colors.gris300, fontFamily: fonts.Inter.Regular, marginTop: 6 }}>
-            Crea un moodboard inteligente y obtén una cotización viva en segundos.
+          {refineOpen
+            ? <ChevronUp size={18} color={colors.gris300} strokeWidth={2.25} />
+            : <ChevronDown size={18} color={colors.gris300} strokeWidth={2.25} />}
+        </TouchableOpacity>
+        {!refineOpen && (
+          <Text style={{ color: colors.gris300, fontFamily: fonts.Inter.Regular, fontSize: 13, marginTop: 2 }}>
+            Color, material, espacio y peso. Opcional.
           </Text>
+        )}
 
-          <Text style={{ color: colors.gris300, marginTop: 14, fontFamily: fonts.Inter.Medium }}>Tipo de evento</Text>
-          <RNPickerSelect
-            useNativeAndroidPickerStyle={false}
-            doneText="Listo"
-            style={pickerSelectStyles}
-            value={eventType}
-            onValueChange={(value) => setEventType(String(value))}
-            items={[
-              { label: 'Social', value: 'social' },
-              { label: 'Boda', value: 'boda' },
-              { label: 'Corporativo', value: 'corporativo' },
-            ]}
-          />
+        {refineOpen && (
+          <View style={{ marginTop: 12, gap: 12 }}>
+            <TextInput
+              value={filterColor}
+              onChangeText={setFilterColor}
+              placeholder="Color"
+              placeholderTextColor={colors.gris300}
+              style={fieldStyle}
+            />
+            <TextInput
+              value={filterMaterial}
+              onChangeText={setFilterMaterial}
+              placeholder="Material"
+              placeholderTextColor={colors.gris300}
+              style={fieldStyle}
+            />
+            <TextInput
+              value={filterStyle}
+              onChangeText={setFilterStyle}
+              placeholder="Estilo del mueble, si es distinto"
+              placeholderTextColor={colors.gris300}
+              style={fieldStyle}
+            />
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+              {SPACES.map((item) => choice(item.label, filterSpaceUsage === item.value, () => setFilterSpaceUsage(item.value)))}
+            </View>
+            <View style={{ flexDirection: 'row', gap: 10 }}>
+              <TextInput
+                value={maxWeightKg}
+                onChangeText={setMaxWeightKg}
+                keyboardType="number-pad"
+                placeholder="Peso máx. kg"
+                placeholderTextColor={colors.gris300}
+                style={[fieldStyle, { flex: 1 }]}
+              />
+              <TextInput
+                value={eventId}
+                onChangeText={setEventId}
+                keyboardType="number-pad"
+                placeholder="Id evento"
+                placeholderTextColor={colors.gris300}
+                style={[fieldStyle, { flex: 1 }]}
+              />
+            </View>
+          </View>
+        )}
 
-          <Text style={{ color: colors.gris300, marginTop: 10, fontFamily: fonts.Inter.Medium }}>Estilo</Text>
-          <RNPickerSelect
-            useNativeAndroidPickerStyle={false}
-            doneText="Listo"
-            style={pickerSelectStyles}
-            value={style}
-            onValueChange={(value) => setStyle(String(value))}
-            items={[
-              { label: 'Boho', value: 'boho' },
-              { label: 'Minimal', value: 'minimal' },
-              { label: 'Corporativo elegante', value: 'corporativo' },
-              { label: 'Clásico', value: 'clasico' },
-            ]}
-          />
+        <TouchableOpacity
+          disabled={loading}
+          onPress={() => { buildRecommendation().catch(console.error); }}
+          style={{ marginTop: 24, borderRadius: 14, backgroundColor: colors.Morado600, paddingVertical: 14, alignItems: 'center', opacity: loading ? 0.6 : 1 }}
+        >
+          <Text style={{ color: '#FFFFFF', fontFamily: fonts.Inter.SemiBold, fontSize: 16 }}>
+            {loading ? 'Generando…' : 'Generar propuesta'}
+          </Text>
+        </TouchableOpacity>
 
-          <Text style={{ color: colors.gris300, marginTop: 10, fontFamily: fonts.Inter.Medium }}>Invitados</Text>
-          <TextInput
-            value={guestCount}
-            onChangeText={setGuestCount}
-            keyboardType="number-pad"
-            style={{ color: colors.Griss50, borderBottomColor: colors.gris400, borderBottomWidth: 1, paddingVertical: 8 }}
-          />
-
-          <Text style={{ color: colors.gris300, marginTop: 10, fontFamily: fonts.Inter.Medium }}>Presupuesto objetivo</Text>
-          <TextInput
-            value={budget}
-            onChangeText={setBudget}
-            keyboardType="number-pad"
-            style={{ color: colors.Griss50, borderBottomColor: colors.gris400, borderBottomWidth: 1, paddingVertical: 8 }}
-          />
-
-          <Text style={{ color: colors.gris300, marginTop: 10, fontFamily: fonts.Inter.Medium }}>ID Evento (0 si aún no existe)</Text>
-          <TextInput
-            value={eventId}
-            onChangeText={setEventId}
-            keyboardType="number-pad"
-            style={{ color: colors.Griss50, borderBottomColor: colors.gris400, borderBottomWidth: 1, paddingVertical: 8 }}
-          />
-
-          <Text style={{ color: colors.gris300, marginTop: 10, fontFamily: fonts.Inter.Medium }}>Filtro estilo (opcional)</Text>
-          <TextInput
-            value={filterStyle}
-            onChangeText={setFilterStyle}
-            style={{ color: colors.Griss50, borderBottomColor: colors.gris400, borderBottomWidth: 1, paddingVertical: 8 }}
-          />
-
-          <Text style={{ color: colors.gris300, marginTop: 10, fontFamily: fonts.Inter.Medium }}>Filtro color (opcional)</Text>
-          <TextInput
-            value={filterColor}
-            onChangeText={setFilterColor}
-            style={{ color: colors.Griss50, borderBottomColor: colors.gris400, borderBottomWidth: 1, paddingVertical: 8 }}
-          />
-
-          <Text style={{ color: colors.gris300, marginTop: 10, fontFamily: fonts.Inter.Medium }}>Filtro material (opcional)</Text>
-          <TextInput
-            value={filterMaterial}
-            onChangeText={setFilterMaterial}
-            style={{ color: colors.Griss50, borderBottomColor: colors.gris400, borderBottomWidth: 1, paddingVertical: 8 }}
-          />
-
-          <Text style={{ color: colors.gris300, marginTop: 10, fontFamily: fonts.Inter.Medium }}>Uso espacio (indoor/outdoor/both)</Text>
-          <TextInput
-            value={filterSpaceUsage}
-            onChangeText={setFilterSpaceUsage}
-            autoCapitalize="none"
-            style={{ color: colors.Griss50, borderBottomColor: colors.gris400, borderBottomWidth: 1, paddingVertical: 8 }}
-          />
-
-          <Text style={{ color: colors.gris300, marginTop: 10, fontFamily: fonts.Inter.Medium }}>Peso máximo kg (opcional)</Text>
-          <TextInput
-            value={maxWeightKg}
-            onChangeText={setMaxWeightKg}
-            keyboardType="number-pad"
-            style={{ color: colors.Griss50, borderBottomColor: colors.gris400, borderBottomWidth: 1, paddingVertical: 8 }}
-          />
-
-          <TouchableOpacity
-            disabled={loading}
-            onPress={buildRecommendation}
-            style={{ marginTop: 16, borderRadius: 12, backgroundColor: colors.Morado600, paddingVertical: 12, alignItems: 'center' }}
-          >
-            <Text style={{ color: colors.white, fontFamily: fonts.Inter.SemiBold }}>Generar propuesta</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            disabled={loading}
-            onPress={saveDraft}
-            style={{ marginTop: 10, borderRadius: 12, borderWidth: 1, borderColor: colors.Morado100, paddingVertical: 12, alignItems: 'center' }}
-          >
-            <Text style={{ color: colors.Morado100, fontFamily: fonts.Inter.SemiBold }}>Guardar borrador</Text>
-          </TouchableOpacity>
-        </AppCard>
+        {quote != null && (
+          <AppCard style={{ marginTop: 22 }}>
+            <Text style={{ color: colors.gris300, fontFamily: fonts.Inter.Medium, fontSize: 13 }}>
+              Total estimado
+            </Text>
+            <Text style={{ color: accent, fontFamily: fonts.Inter.SemiBold, fontSize: 32, marginTop: 2 }}>
+              ${Number(quote.total).toFixed(2)}
+            </Text>
+            <Text style={{ color: colors.gris300, fontFamily: fonts.Inter.Regular, fontSize: 13, marginTop: 6 }}>
+              Subtotal ${Number(quote.subtotal).toFixed(2)}
+            </Text>
+            <Text style={{ color: colors.gris300, fontFamily: fonts.Inter.Regular, fontSize: 13, marginTop: 2 }}>
+              IVA ${Number(quote.ivaAmount).toFixed(2)}
+            </Text>
+          </AppCard>
+        )}
 
         {recommendation != null && (
           <AppCard style={{ marginTop: 12 }}>
             <Text style={{ color: colors.Griss50, fontFamily: fonts.Inter.SemiBold, fontSize: 16 }}>
-              Moodboard: {recommendation.style?.label}
+              {recommendation.style?.label ?? 'Mobiliario'}
             </Text>
             {recommendation.recommendedItems?.slice(0, 5).map((item: any) => (
-              <View key={`rec-${item.id_mob}`} style={{ flexDirection: 'row', alignItems: 'center', marginTop: 8 }}>
-                <MaterialCommunityIcons name="sofa-outline" size={18} color={colors.Morado100} />
-                <Text style={{ marginLeft: 8, color: colors.Griss50, fontFamily: fonts.Inter.Regular }}>
-                  {item.nombre_mob} x{item.cantidad}
+              <View key={`rec-${item.id_mob}`} style={{ flexDirection: 'row', alignItems: 'center', marginTop: 10 }}>
+                <Sofa size={18} color={accent} strokeWidth={2} />
+                <Text style={{ marginLeft: 8, color: colors.Griss50, fontFamily: fonts.Inter.Regular, fontSize: 15, flex: 1 }}>
+                  {item.nombre_mob}
+                </Text>
+                <Text style={{ color: colors.gris300, fontFamily: fonts.Inter.Medium, fontSize: 14 }}>
+                  ×{item.cantidad}
                 </Text>
               </View>
             ))}
-          </AppCard>
-        )}
-
-        {quote != null && (
-          <AppCard style={{ marginTop: 12 }}>
-            <Text style={{ color: colors.Griss50, fontFamily: fonts.Inter.SemiBold, fontSize: 16 }}>
-              Cotización viva
-            </Text>
-            <Text style={{ color: colors.gris300, marginTop: 8 }}>Subtotal: ${Number(quote.subtotal).toFixed(2)}</Text>
-            <Text style={{ color: colors.gris300, marginTop: 4 }}>IVA: ${Number(quote.ivaAmount).toFixed(2)}</Text>
-            <Text style={{ color: colors.Morado100, marginTop: 4, fontFamily: fonts.Inter.SemiBold }}>
-              Total estimado: ${Number(quote.total).toFixed(2)}
-            </Text>
+            <TouchableOpacity
+              disabled={loading}
+              onPress={() => { saveDraft().catch(console.error); }}
+              style={{ marginTop: 16, borderRadius: 12, borderWidth: 1, borderColor: `${accent}88`, paddingVertical: 12, alignItems: 'center' }}
+            >
+              <Text style={{ color: accent, fontFamily: fonts.Inter.SemiBold }}>Guardar borrador</Text>
+            </TouchableOpacity>
           </AppCard>
         )}
       </ScrollView>
