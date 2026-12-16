@@ -50,12 +50,7 @@ const CatalogSection = (): JSX.Element => {
         })}
       </View>
       <View style={styles.pane}>
-        <View style={[styles.paneFill, section !== 'packages' && styles.hidden]}>
-          <Packages />
-        </View>
-        <View style={[styles.paneFill, section !== 'inventory' && styles.hidden]}>
-          <Inventary />
-        </View>
+        {section === 'packages' ? <Packages /> : <Inventary />}
       </View>
     </View>
   )
@@ -83,12 +78,6 @@ const styles = StyleSheet.create({
   },
   pane: {
     flex: 1,
-  },
-  paneFill: {
-    flex: 1,
-  },
-  hidden: {
-    display: 'none',
   },
 })
 
