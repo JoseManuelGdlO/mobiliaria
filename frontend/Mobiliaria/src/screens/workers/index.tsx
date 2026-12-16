@@ -1,22 +1,22 @@
 import Loading from "@components/loading"
 import { IWorker } from "@interfaces/workers"
-import React, { useEffect, useMemo, useRef } from "react"
+import React, { useEffect, useMemo } from "react"
 import { FlatList, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native"
 import AppModal from "@components/AppModal"
 import * as workersService from '../../services/workers';
-import LottieView from "lottie-react-native";
 import { useTheme } from "@hooks/useTheme";
 import PrimaryButton from "@components/PrimaryButton";
 import AppCard from "@components/AppCard";
 import EmptyState from "@components/EmptyState";
 import RNPickerSelect from 'react-native-picker-select';
-import MaterialCommunityIcons from "react-native-vector-icons/MaterialCommunityIcons";
+import { ChevronDown, Pencil, Trash2, User } from "lucide-react-native";
 import Toast from "react-native-toast-message";
 import { createAppPickerSelectStyle } from "@utils/pickerSelectTheme";
 import ConfirmDialog from "@components/ConfirmDialog";
+import ModalCloseButton from "@components/ModalCloseButton";
+import FloatingAddButton from "@components/FloatingAddButton";
 
 const Workers = (): JSX.Element => {
-    const animation = useRef(null);
     const [workers, setWorkers] = React.useState<IWorker[]>([])
     const [loading, setLoading] = React.useState(false)
     const [ workerNew, setWorkerNew ] = React.useState<IWorker>({
@@ -47,7 +47,7 @@ const Workers = (): JSX.Element => {
         [pickerSelectStyles],
     )
     const PickerChevron = (): JSX.Element => (
-        <MaterialCommunityIcons name="chevron-down" size={22} color={colors.Morado100} />
+        <ChevronDown size={22} color={colors.Morado100} strokeWidth={2} />
     )
     const formatDate = (date: string): string => {
         if (date.length === 0) return 'Sin fecha'
@@ -86,12 +86,7 @@ const Workers = (): JSX.Element => {
             <View style={{ paddingHorizontal: layout.contentHorizontalPadding, marginBottom: 12, width: layout.isTablet ? '50%' : '100%' }}>
                 <AppCard>
                     <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                        <LottieView
-                            autoPlay
-                            loop
-                            style={{ width: 56, height: 56, backgroundColor: 'transparent' }}
-                            source={require('../../assets/images/lottie/user.json')}
-                        />
+                        <User size={28} color={colors.Morado100} strokeWidth={2} />
                         <View style={{ paddingLeft: 10, flex: 1 }}>
                             <Text style={{ fontFamily: fonts.Inter.SemiBold, fontSize: 16, color: colors.Griss50 }}>{item.nombre_comp}</Text>
                             <Text style={{ fontFamily: fonts.Inter.Regular, fontSize: 12, color: colors.gris300, marginTop: 4 }}>Alta {formatDate(item.fecha_creacion)}</Text>
@@ -101,13 +96,14 @@ const Workers = (): JSX.Element => {
                                 borderRadius: 999,
                                 paddingHorizontal: 10,
                                 paddingVertical: 5,
-                                backgroundColor: item.active === 1 ? `${colors.exito500}26` : `${colors.red}22`,
+                                backgroundColor: `${colors.Morado600}33`,
                                 borderWidth: 1,
-                                borderColor: item.active === 1 ? `${colors.exito500}55` : `${colors.red}55`,
+                                borderColor: `${colors.Morado100}44`,
+                                maxWidth: '40%',
                             }}
                         >
-                            <Text style={{ fontFamily: fonts.Inter.SemiBold, fontSize: 11, color: item.active === 1 ? colors.exito400 : colors.red }}>
-                                {item.active === 1 ? 'Activo' : 'Inactivo'}
+                            <Text numberOfLines={1} style={{ fontFamily: fonts.Inter.SemiBold, fontSize: 11, color: colors.Morado100 }}>
+                                {item.rol_usuario || 'Sin rol'}
                             </Text>
                         </View>
                     </View>
@@ -115,28 +111,28 @@ const Workers = (): JSX.Element => {
                         <Text style={{ color: colors.Morado100, fontFamily: fonts.Inter.Medium, fontSize: 14 }}>@{item.usuario}</Text>
                         <Text style={{ fontFamily: fonts.Inter.Regular, fontSize: 12, color: colors.gris300, marginTop: 4 }}>Correo: {item.correo}</Text>
                     </View>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 14, flexWrap: 'wrap' }}>
-                        <View style={{ flex: 1, minWidth: '45%', marginBottom: 8 }}>
-                            <Text style={{ fontFamily: fonts.Inter.Regular, fontSize: 11, color: colors.gris400 }}>Rol</Text>
-                            <Text style={{ fontFamily: fonts.Inter.Medium, fontSize: 13, color: colors.primario300 }}>{item.rol_usuario}</Text>
-                        </View>
+                    <View style={{ flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', marginTop: 14 }}>
                         <TouchableOpacity
+                            accessibilityRole="button"
+                            accessibilityLabel="Editar trabajador"
                             onPress={() => {
                                 setWorkerNew(item)
                                 setVisible(true)
                             }}
-                            style={{ backgroundColor: colors.Morado600, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 9, marginRight: 8 }}
+                            style={{ width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.Morado600, marginRight: 8 }}
                         >
-                            <Text style={{ fontFamily: fonts.Inter.SemiBold, fontSize: 12, color: colors.white }}>Editar</Text>
+                            <Pencil size={18} color="#FFFFFF" strokeWidth={2} />
                         </TouchableOpacity>
                         <TouchableOpacity
+                            accessibilityRole="button"
+                            accessibilityLabel="Eliminar trabajador"
                             onPress={() => {
                                 setWorkerNew(item)
                                 setOpenAlert(2)
                             }}
-                            style={{ backgroundColor: `${colors.red}22`, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 9, borderWidth: 1, borderColor: `${colors.red}55` }}
+                            style={{ width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: `${colors.red}22`, borderWidth: 1, borderColor: `${colors.red}55` }}
                         >
-                            <Text style={{ fontFamily: fonts.Inter.SemiBold, fontSize: 12, color: colors.red }}>Eliminar</Text>
+                            <Trash2 size={18} color={colors.red} strokeWidth={2} />
                         </TouchableOpacity>
                     </View>
                 </AppCard>
@@ -166,21 +162,6 @@ const Workers = (): JSX.Element => {
             </View>
         )
     }
-    const footerRender = () => {
-        return (
-            <View style={{ paddingHorizontal: layout.contentHorizontalPadding }}>
-                <PrimaryButton
-                    containerStyle={{ width: '100%', paddingVertical: 10, marginBottom: 12 }}
-                    textStyle={{ fontSize: 13, fontFamily: fonts.Inter.SemiBold, color: colors.white }}
-                    backgroundButton={colors.Morado600}
-                    onPress={() => {
-                        setVisible(true)
-                    }}
-                    title='Agregar trabajador'
-                />
-            </View>
-        )
-    }
 
     return (
         <View style={{ flex: 1, backgroundColor: colors.DarkViolet300 }}>
@@ -192,9 +173,8 @@ const Workers = (): JSX.Element => {
                 renderItem={renderItem}
                 keyExtractor={keyExtractor}
                 ListHeaderComponent={listHeader}
-                ListFooterComponent={footerRender}
-                contentContainerStyle={{ paddingTop: 8, paddingBottom: 116 }}
-                ListEmptyComponent={!loading ? <EmptyState title="No hay trabajadores." subtitle="Agrega uno con el botón inferior." /> : null}
+                contentContainerStyle={{ paddingTop: 8, paddingBottom: 180 }}
+                ListEmptyComponent={!loading ? <EmptyState title="No hay trabajadores." subtitle="Usa el botón + para agregar uno." /> : null}
             />
             <Loading loading={loading} />
             <AppModal
@@ -204,7 +184,8 @@ const Workers = (): JSX.Element => {
                 maxHeight={layout.modalMaxHeight}
             >
                     <View>
-                        <View style={{ paddingHorizontal: 18, paddingTop: 18, paddingBottom: 8 }}>
+                        <View style={{ paddingHorizontal: 18, paddingTop: 16, paddingBottom: 8, flexDirection: 'row', alignItems: 'flex-start' }}>
+                            <View style={{ flex: 1, paddingRight: 12 }}>
                             <Text style={{ fontFamily: fonts.Inter.SemiBold, fontSize: 22, color: colors.Griss50, letterSpacing: 0.2 }}>
                                 {workerNew.id_usuario === 0 ? 'Nuevo usuario' : 'Editar usuario'}
                             </Text>
@@ -224,12 +205,15 @@ const Workers = (): JSX.Element => {
                                     {workerNew.correo === '' ? 'Completa los datos' : 'Modifica los datos del usuario'}
                                 </Text>
                             </View>
+                            </View>
+                            <ModalCloseButton onPress={() => setVisible(false)} />
                         </View>
                         <ScrollView
-                            style={{ paddingHorizontal: 18 }}
+                            style={{ paddingHorizontal: 18, maxHeight: layout.modalMaxHeight - 220 }}
                             contentContainerStyle={{ paddingBottom: 12 }}
                             showsVerticalScrollIndicator={false}
                             keyboardShouldPersistTaps="handled"
+                            keyboardDismissMode="none"
                         >
                             <Text style={{ fontFamily: fonts.Inter.Medium, fontSize: 13, color: colors.gris300, marginTop: 8 }}>
                                 Nombre completo
@@ -472,22 +456,6 @@ const Workers = (): JSX.Element => {
                                 }}
                                 title={workerNew.id_usuario === 0 ? 'Guardar usuario' : 'Guardar cambios'}
                             />
-                            <PrimaryButton
-                                containerStyle={{
-                                    width: '100%',
-                                    paddingVertical: 14,
-                                    borderRadius: 14,
-                                    minHeight: 50,
-                                    marginBottom: workerNew.id_usuario !== 0 ? 10 : 0,
-                                    borderWidth: 1.5,
-                                    borderColor: `${colors.Morado100}66`,
-                                    backgroundColor: 'transparent',
-                                }}
-                                textStyle={{ fontSize: 15, fontFamily: fonts.Inter.SemiBold, color: colors.Griss50 }}
-                                backgroundButton="transparent"
-                                onPress={() => setVisible(false)}
-                                title="Cancelar"
-                            />
                             {workerNew.id_usuario !== 0 && (
                             <PrimaryButton
                                 containerStyle={{
@@ -553,6 +521,13 @@ const Workers = (): JSX.Element => {
                     setOpenAlert(0)
                 }}
             ></ConfirmDialog>
+            <FloatingAddButton
+                accessibilityLabel="Agregar trabajador"
+                onPress={() => {
+                    setWorkerNew({ id_usuario: 0, active: 0, nombre_comp: '', usuario: '', correo: '', rol_usuario: '', fecha_creacion: '', id_empresa: 0, contrasena: '', admin: 0 })
+                    setVisible(true)
+                }}
+            />
             <Toast></Toast>
         </View>
     )
