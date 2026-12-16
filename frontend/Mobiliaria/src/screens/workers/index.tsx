@@ -193,7 +193,7 @@ const Workers = (): JSX.Element => {
                 keyExtractor={keyExtractor}
                 ListHeaderComponent={listHeader}
                 ListFooterComponent={footerRender}
-                contentContainerStyle={{ paddingTop: 8, paddingBottom: 24 }}
+                contentContainerStyle={{ paddingTop: 8, paddingBottom: 116 }}
                 ListEmptyComponent={!loading ? <EmptyState title="No hay trabajadores." subtitle="Agrega uno con el botón inferior." /> : null}
             />
             <Loading loading={loading} />

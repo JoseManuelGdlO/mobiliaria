@@ -22,6 +22,7 @@ import {
 } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import ConnectedApp from './src/components/ConnectedApp';
+import { useTheme } from './src/hooks/useTheme';
 import { Provider } from 'react-redux';
 import rootReducer, { persistor } from './src/redux/reducers'
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -40,6 +41,16 @@ const MyStatusBar = ({ backgroundColor, barStyle, ...props }: { backgroundColor:
   </View>
 )
 
+const ThemedStatusBar = (): ReactElement => {
+  const { mode, colors } = useTheme()
+  return (
+    <MyStatusBar
+      backgroundColor={colors.background_parts.header}
+      barStyle={mode === 'light' ? 'dark-content' : 'light-content'}
+    />
+  )
+}
+
 const App = (): JSX.Element => {
   GlobalFont.applyGlobal('Inter')
 
@@ -55,7 +66,7 @@ const App = (): JSX.Element => {
 
         <Provider store={rootReducer}>
           <PersistGate loading={null} persistor={persistor}>
-            <MyStatusBar backgroundColor="#000" barStyle="light-content" />
+            <ThemedStatusBar />
             <SafeAreaProvider>
               <ConnectedApp />
             </SafeAreaProvider>

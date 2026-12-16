@@ -221,6 +221,7 @@ const Inventary = (): JSX.Element => {
                 data={inventary}
                 renderItem={renderItem}
                 keyExtractor={keyExtractor}
+                contentContainerStyle={{ paddingBottom: 116 }}
                 ListFooterComponent={renderFooter}
                 onEndReachedThreshold={0.3}
                 onEndReached={addData}

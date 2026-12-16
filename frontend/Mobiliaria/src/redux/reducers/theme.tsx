@@ -2,7 +2,8 @@ import { DefaultTheme } from 'react-native-paper'
 import { ThemeType, Colors, NavigationTheme, ThemeMode, PaperTheme, ApplyThemeAction, SetThemeModeAction } from '../../interfaces/theme'
 import { PayloadAction, createSlice } from '@reduxjs/toolkit'
 
-const colors = (_mode: ThemeMode): Colors => ({
+const colors = (_mode: ThemeMode): Colors => {
+  const palette: Colors = {
   white: _mode === 'dark' ? '#000000' : '#FFFFFF',
   black: _mode === 'dark' ? '#FFFFFF' : '#000000',
   transparent: 'transparent',
@@ -231,17 +232,70 @@ const colors = (_mode: ThemeMode): Colors => ({
   MarcaUERREBlack: '#231F20',
   MarcaUNID: '#F1BA28',
   MarcaUNIDMorado: '#121134',
-  MarcaUERREMorado: '#39277A'
+  MarcaUERREMorado: '#39277A',
+  dock: _mode === 'light'
+    ? {
+        background: '#FFFFFF',
+        border: 'rgba(24, 28, 43, 0.10)',
+        inactiveIcon: '#5C6578',
+        label: '#1A1D27',
+      }
+    : {
+        background: 'rgba(36, 42, 62, 0.96)',
+        border: 'rgba(255, 255, 255, 0.14)',
+        inactiveIcon: 'rgba(255, 255, 255, 0.74)',
+        label: '#FFFFFF',
+      },
+  }
 
-})
+  if (_mode !== 'light') {
+    return palette
+  }
+
+  return {
+    ...palette,
+    background: '#F3F5FA',
+    text: '#1A1D27',
+    title: '#1A1D27',
+    subtitle: '#5C6578',
+    Griss50: '#1A1D27',
+    Griss100: '#2C3344',
+    Griss200: '#3A4256',
+    gris100: '#1A1D27',
+    gris200: '#3A4256',
+    gris300: '#5C6578',
+    DarkViolet300: '#F3F5FA',
+    FillsAndStrokes300: '#E6EAF2',
+    FillsAndStrokes400: '#FFFFFF',
+    FillsAndStrokes500: '#F3F5FA',
+    darkBlack400: '#F3F5FA',
+    darkBlack500: '#FFFFFF',
+    icon: {
+      ...palette.icon,
+      footerNoActive: '#5C6578',
+    },
+    background_parts: {
+      ...palette.background_parts,
+      footer: '#FFFFFF',
+      header: '#F3F5FA',
+      card: '#FFFFFF',
+      secondaryButton: '#E7EBF3',
+      courseDetailCard: '#FFFFFF',
+      feedCard: '#FFFFFF',
+      profileCard: '#FFFFFF',
+      profileDropDown: '#FFFFFF',
+      profileCardIcon: '#F3F5FA',
+    },
+  }
+}
 const navigationTheme = (_mode: ThemeMode): NavigationTheme => {
   const _colors = colors(_mode)
   return {
     dark: _mode === 'dark',
     colors: {
       primary: _colors.Magenta700,
-      background: '#FFF',
-      card: '#FFF',
+      background: _colors.DarkViolet300,
+      card: _colors.background_parts.card,
       text: _colors.gris200,
       border: _colors.Neutral500,
       notification: _colors.blue
@@ -285,6 +339,12 @@ const paperTheme = (_mode: ThemeMode): PaperTheme => {
     }
   }
 }
+
+export const resolveTheme = (mode: ThemeMode): Pick<ThemeType, 'colors' | 'navigationTheme' | 'paperTheme'> => ({
+  colors: colors(mode),
+  navigationTheme: navigationTheme(mode),
+  paperTheme: paperTheme(mode),
+})
 
 const initialState: ThemeType = {
   mode: 'dark',

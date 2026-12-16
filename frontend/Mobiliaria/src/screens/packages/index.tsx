@@ -218,7 +218,7 @@ const Packages = (): JSX.Element => {
         key={layout.isTablet ? 'packages-tablet' : 'packages-phone'}
         renderItem={renderItem}
         keyExtractor={keyExtractor}
-        contentContainerStyle={{ paddingBottom: 32 }}
+        contentContainerStyle={{ paddingBottom: 116 }}
         ListEmptyComponent={
           !loading ? (
             <EmptyState title="Aún no has creado ningún paquete." subtitle="Usa el botón superior para agregar uno." />

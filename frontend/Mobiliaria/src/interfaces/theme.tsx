@@ -82,6 +82,12 @@ export interface Colors {
     profileDropDown: string
     nextLesson: string
   }
+  dock: {
+    background: string
+    border: string
+    inactiveIcon: string
+    label: string
+  }
   background_parts: {
     footer: string
     header: string
