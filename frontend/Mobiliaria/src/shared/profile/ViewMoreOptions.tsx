@@ -1,5 +1,5 @@
 import React from 'react'
-import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons'
+import { Banknote, ChartLine, Palette, Truck, Users } from 'lucide-react-native'
 import { useTheme } from '@hooks/useTheme'
 import useReduxUser from '@hooks/useReduxUser'
 import { canAccess } from '@utils/permissions'
@@ -16,7 +16,7 @@ export interface Option {
 const ICON_SIZE = 26
 
 /**
- * Opciones del menú «Ver más» con iconos Material (misma línea visual que el resto de la app).
+ * Opciones del menú de ajustes.
  */
 export const useViewMoreMenuOptions = (): Option[] => {
     const { colors } = useTheme()
@@ -26,27 +26,27 @@ export const useViewMoreMenuOptions = (): Option[] => {
     const options: Option[] = [
         {
             name: 'Estadísticas',
-            icon: <MaterialCommunityIcons name="chart-timeline-variant" size={ICON_SIZE} color={c} />,
+            icon: <ChartLine size={ICON_SIZE} color={c} strokeWidth={2} />,
             navigate: 'Estadisticas',
         },
         {
             name: 'CRM Clientes y pagos',
-            icon: <MaterialCommunityIcons name="account-group-outline" size={ICON_SIZE} color={c} />,
+            icon: <Users size={ICON_SIZE} color={c} strokeWidth={2} />,
             navigate: 'CRM',
         },
         {
             name: 'Diseña tu evento',
-            icon: <MaterialCommunityIcons name="palette-outline" size={ICON_SIZE} color={c} />,
+            icon: <Palette size={ICON_SIZE} color={c} strokeWidth={2} />,
             navigate: 'DisenaEvento',
         },
         {
             name: 'Gastos y Finanzas',
-            icon: <MaterialCommunityIcons name="cash-multiple" size={ICON_SIZE} color={c} />,
+            icon: <Banknote size={ICON_SIZE} color={c} strokeWidth={2} />,
             navigate: 'GastosFinanzas',
         },
         {
             name: 'Planeación de rutas',
-            icon: <MaterialCommunityIcons name="truck-delivery-outline" size={ICON_SIZE} color={c} />,
+            icon: <Truck size={ICON_SIZE} color={c} strokeWidth={2} />,
             navigate: 'PlaneacionRutas',
         },
     ]

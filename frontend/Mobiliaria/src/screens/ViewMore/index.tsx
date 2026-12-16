@@ -6,7 +6,7 @@ import CloseSessionButton from '@components/ViewMore/CloseSessionButton'
 import { useViewMoreMenuOptions } from '@shared/profile/ViewMoreOptions'
 import { useTheme } from '@hooks/useTheme'
 import useReduxUser from '@hooks/useReduxUser'
-import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons'
+import { User } from 'lucide-react-native'
 
 export interface Option {
   name: string
@@ -48,7 +48,7 @@ const ViewMore = (): JSX.Element => {
             marginRight: 12,
           }}
         >
-          <MaterialCommunityIcons name="account-outline" size={24} color={colors.Morado100} />
+          <User size={24} color={colors.Morado100} strokeWidth={2} />
         </View>
         <View style={{ flex: 1 }}>
           <Text style={{ fontFamily: fonts.Inter.SemiBold, fontSize: 16, color: colors.Griss50 }}>

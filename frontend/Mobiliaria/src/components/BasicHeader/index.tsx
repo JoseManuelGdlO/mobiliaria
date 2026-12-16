@@ -5,7 +5,7 @@ import { StackNavigationProp } from '@react-navigation/stack'
 import { CommonActions, useFocusEffect, useNavigation } from '@react-navigation/native'
 import _styles from './styles'
 import { useTheme } from '@hooks/useTheme'
-import BackIcon from '@assets/images/icons/BackIcon'
+import { ChevronLeft } from 'lucide-react-native'
 import useReduxUser from '@hooks/useReduxUser'
 import useLogout from '@hooks/useLogout'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -106,7 +106,7 @@ const BasicHeader = ({
           }}
           onPress={back}
         >
-          <BackIcon color={colors.Griss100} />
+          <ChevronLeft size={28} color={colors.Griss100} strokeWidth={2} />
         </TouchableOpacity>
       )}
 

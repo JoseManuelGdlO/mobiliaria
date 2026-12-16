@@ -10,7 +10,7 @@ import MapView, { Marker, PROVIDER_DEFAULT, PROVIDER_GOOGLE } from 'react-native
 import { mapStyle } from '@screens/delivery-map/mapStyle';
 import PrimaryButton from '@components/PrimaryButton'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons'
+import { Hand, MapPin, MapPinned, X } from 'lucide-react-native'
 
 interface Props {
     open: boolean
@@ -122,12 +122,12 @@ const SelectStreetMap = ({
                 <View style={{ flex: 1, backgroundColor: colors.DarkViolet300 }}>
                     <View style={{ paddingHorizontal: 16, paddingTop: insets.top + 12, paddingBottom: 8, zIndex: 100 }}>
                         <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 10 }}>
-                            <MaterialCommunityIcons name="map-search-outline" size={26} color={colors.Morado100} />
+                            <MapPinned size={26} color={colors.Morado100} strokeWidth={2} />
                             <Text style={{ fontFamily: fonts.Inter.SemiBold, fontSize: 20, color: colors.Griss50, marginLeft: 10, flex: 1 }}>
                                 Ubicación en mapa
                             </Text>
                             <TouchableOpacity onPress={() => props()} hitSlop={12}>
-                                <MaterialCommunityIcons name="close" size={26} color={colors.gris300} />
+                                <X size={26} color={colors.gris300} strokeWidth={2} />
                             </TouchableOpacity>
                         </View>
                         <View
@@ -212,7 +212,7 @@ const SelectStreetMap = ({
                                         title={latlng.description}
                                         description={latlng.url}
                                     >
-                                        <MaterialCommunityIcons name="map-marker" size={44} color={colors.Morado100} />
+                                        <MapPin size={44} color={colors.Morado100} strokeWidth={2} />
                                     </Marker>}
                            </MapView>
                         </View>}
@@ -236,7 +236,7 @@ const SelectStreetMap = ({
                                 marginBottom: 14,
                             }}
                         >
-                            <MaterialCommunityIcons name="gesture-tap-hold" size={22} color={colors.Morado100} style={{ marginRight: 10, marginTop: 2 }} />
+                            <Hand size={22} color={colors.Morado100} strokeWidth={2} style={{ marginRight: 10, marginTop: 2 }} />
                             <Text style={{ fontFamily: fonts.Inter.Regular, fontSize: 13, color: colors.gris300, flex: 1, lineHeight: 18 }}>
                                 Arrastra el pin para ajustar la ubicación, o busca una dirección arriba.
                             </Text>

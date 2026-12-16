@@ -4,13 +4,10 @@ import React from 'react'
 import _styles from './styles'
 import { useTheme } from '@hooks/useTheme'
 import { TouchableRipple } from 'react-native-paper'
-import Book2Line from '@assets/images/icons/Book2Line'
-import BookMarkLine from '@assets/images/icons/BookMarkLine'
-import TeamLine from '@assets/images/icons/TeamLine'
+import { Bookmark, BookOpen, Truck, Users } from 'lucide-react-native'
 import { NavigationScreens } from '@interfaces/navigation'
 import { useNavigation } from '@react-navigation/native'
 import { StackNavigationProp } from '@react-navigation/stack'
-import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons'
 
 interface Props {
   data: any
@@ -38,7 +35,7 @@ const CardEvents = ({
       <View style={styles.container}>
         <View style={styles.topRow}>
           <View style={styles.iconWrap}>
-            <TeamLine width={22} height={22} color={colors.Morado100} />
+            <Users size={22} color={colors.Morado100} strokeWidth={2} />
           </View>
           <View style={styles.titleBlock}>
             <Text style={styles.title} numberOfLines={2}>
@@ -49,7 +46,7 @@ const CardEvents = ({
         </View>
 
         <View style={styles.metaRow}>
-          <Book2Line width={16} height={16} color={iconMuted} />
+          <BookOpen size={16} color={iconMuted} strokeWidth={2} />
           <Text style={styles.address} numberOfLines={3}>
             {data.direccion_evento}
           </Text>
@@ -57,7 +54,7 @@ const CardEvents = ({
 
         {Boolean(data.repartidor_nombre) && (
           <View style={[styles.metaRow, { marginTop: 6 }]}>
-            <MaterialCommunityIcons name="truck-delivery-outline" size={16} color={iconMuted} />
+            <Truck size={16} color={iconMuted} strokeWidth={2} />
             <Text style={styles.address} numberOfLines={1}>
               {String(data.repartidor_nombre)}
             </Text>
@@ -66,7 +63,7 @@ const CardEvents = ({
 
         <View style={styles.footerRow}>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <BookMarkLine width={16} height={16} color={iconMuted} />
+            <Bookmark size={16} color={iconMuted} strokeWidth={2} />
             <Text style={styles.timeText}>{timeStr}</Text>
           </View>
           <View

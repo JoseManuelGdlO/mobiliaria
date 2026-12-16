@@ -12,8 +12,7 @@ import {
 } from "react-native";
 import _styles from "./styles";
 import { useTheme } from "@hooks/useTheme";
-import ArrobaIcon from "@assets/images/icons/ArrobaIcon";
-import Candado from "@assets/images/icons/Candado";
+import { AtSign, Lock } from "lucide-react-native";
 import { toast } from "@utils/alertToast";
 import Toast from "react-native-toast-message";
 import Loading from "@components/loading";
@@ -93,7 +92,7 @@ const Login = (): JSX.Element => {
           <Text style={styles.subtitle}>Accede para continuar con tu operación diaria</Text>
           <View style={styles.inputContainer}>
             <View>
-              <ArrobaIcon></ArrobaIcon>
+              <AtSign size={20} color={colors.gris300} strokeWidth={2} />
             </View>
             <TextInput
               style={styles.input}
@@ -107,7 +106,7 @@ const Login = (): JSX.Element => {
           </View>
           <View style={styles.inputContainer}>
             <View>
-              <Candado></Candado>
+              <Lock size={20} color={colors.gris300} strokeWidth={2} />
             </View>
             <TextInput
               style={styles.input}
