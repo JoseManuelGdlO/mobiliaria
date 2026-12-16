@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { Keyboard, Platform, Pressable, StyleSheet, Text, View } from 'react-native'
 import { BottomTabBarProps } from '@react-navigation/bottom-tabs'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import Ionicons from 'react-native-vector-icons/Ionicons'
+import { Car, Circle as FallbackIcon, Gift, Home, Settings, Users, type LucideIcon } from 'lucide-react-native'
 import Svg, { Circle, Defs, LinearGradient, Stop } from 'react-native-svg'
 import Animated, {
   FadeIn,
@@ -13,22 +13,13 @@ import Animated, {
 import { useTheme } from '@hooks/useTheme'
 import { useLayoutMetrics } from '@theme/layout'
 
-type IonName = React.ComponentProps<typeof Ionicons>['name']
-
-interface TabIconPair {
-  outline: IonName
-  filled: IonName
+const TAB_ICONS: Record<string, LucideIcon> = {
+  HomeStack: Home,
+  CatalogoPaquetesStack: Gift,
+  DeliveryMapStack: Car,
+  TrabajadoresStak: Users,
+  ViewMoreStack: Settings,
 }
-
-const TAB_ICONS: Record<string, TabIconPair> = {
-  HomeStack: { outline: 'home-outline', filled: 'home' },
-  CatalogoPaquetesStack: { outline: 'gift-outline', filled: 'gift' },
-  DeliveryMapStack: { outline: 'car-outline', filled: 'car' },
-  TrabajadoresStak: { outline: 'people-outline', filled: 'people' },
-  ViewMoreStack: { outline: 'settings-outline', filled: 'settings' },
-}
-
-const DEFAULT_ICON: TabIconPair = { outline: 'ellipse-outline', filled: 'ellipse' }
 
 const SvgLinearGradient = LinearGradient as React.ComponentType<any>
 
@@ -60,7 +51,7 @@ const TabPillItem = ({
   onPress,
   onLongPress,
 }: TabPillItemProps): JSX.Element => {
-  const icons = TAB_ICONS[routeName] ?? DEFAULT_ICON
+  const Icon = TAB_ICONS[routeName] ?? FallbackIcon
   const scale = useSharedValue(focused ? 1 : 0.92)
   const pressed = useSharedValue(1)
 
@@ -138,7 +129,7 @@ const TabPillItem = ({
                 strokeWidth={1}
               />
             </Svg>
-            <Ionicons name={icons.filled} size={isTablet ? 23 : 21} color="#FFFFFF" />
+            <Icon size={isTablet ? 23 : 21} color="#FFFFFF" strokeWidth={2.25} />
           </Animated.View>
           <Animated.View entering={FadeIn.duration(160)}>
             <Text
@@ -160,10 +151,10 @@ const TabPillItem = ({
         </View>
       ) : (
         <Animated.View style={[styles.inactiveIconWrap, animatedInactiveStyle]}>
-          <Ionicons
-            name={icons.outline}
+          <Icon
             size={isTablet ? 24 : 23}
             color={inactiveIcon}
+            strokeWidth={2}
           />
         </Animated.View>
       )}
@@ -192,7 +183,8 @@ const FloatingTabBar = ({
     }
   }, [])
 
-  if (keyboardVisible) {
+  const nestedIndex = state.routes[state.index]?.state?.index ?? 0
+  if (keyboardVisible || nestedIndex > 0) {
     return null
   }
 
