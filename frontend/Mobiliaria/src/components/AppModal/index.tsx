@@ -63,33 +63,8 @@ const AppModal = ({
           maxHeight: maxHeight,
         }
 
-  const panel = (
-    <View
-      style={[
-        styles.panel,
-        {
-          backgroundColor: colors.background_parts.card,
-          borderColor: `${colors.Griss50}22`,
-        },
-        panelBase,
-        contentContainerStyle,
-      ]}
-      testID={testID}
-    >
-      {children}
-    </View>
-  )
-
-  const body = keyboardAvoiding ? (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      style={variant === 'fullscreen' ? styles.flex : styles.kbWrap}
-    >
-      {panel}
-    </KeyboardAvoidingView>
-  ) : (
-    panel
-  )
+  const dismiss =
+    dismissOnBackdropPress && onRequestClose ? () => onRequestClose() : undefined
 
   return (
     <Modal
@@ -99,22 +74,37 @@ const AppModal = ({
       onRequestClose={onRequestClose}
       statusBarTranslucent
     >
-      <View style={styles.root}>
-        <Pressable
-          style={[StyleSheet.absoluteFill, { backgroundColor: backdropColor }]}
-          onPress={
-            dismissOnBackdropPress && onRequestClose ? () => onRequestClose() : undefined
-          }
-          accessibilityRole="button"
-          accessibilityLabel="Cerrar modal"
-        />
-        <View
-          style={variant === 'fullscreen' ? styles.layerFullscreen : styles.layerCenter}
-          pointerEvents="box-none"
-        >
-          {body}
+      <KeyboardAvoidingView
+        style={styles.root}
+        behavior={keyboardAvoiding && Platform.OS === 'ios' ? 'padding' : undefined}
+      >
+        <View style={[styles.root, variant === 'center' && styles.center]}>
+          {dismiss ? (
+            <Pressable
+              style={[StyleSheet.absoluteFill, { backgroundColor: backdropColor }]}
+              onPress={dismiss}
+              accessibilityRole="button"
+              accessibilityLabel="Cerrar modal"
+            />
+          ) : (
+            <View style={[StyleSheet.absoluteFill, { backgroundColor: backdropColor }]} />
+          )}
+          <View
+            style={[
+              styles.panel,
+              {
+                backgroundColor: colors.background_parts.card,
+                borderColor: `${colors.Griss50}22`,
+              },
+              panelBase,
+              contentContainerStyle,
+            ]}
+            testID={testID}
+          >
+            {children}
+          </View>
         </View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   )
 }
@@ -123,24 +113,9 @@ const styles = StyleSheet.create({
   root: {
     flex: 1,
   },
-  flex: {
-    flex: 1,
-  },
-  kbWrap: {
-    width: '100%',
-    maxWidth: '100%',
+  center: {
     justifyContent: 'center',
-    alignItems: 'stretch',
-  },
-  layerCenter: {
-    ...StyleSheet.absoluteFillObject,
-    justifyContent: 'center',
-    alignItems: 'center',
     paddingVertical: 24,
-  },
-  layerFullscreen: {
-    ...StyleSheet.absoluteFillObject,
-    justifyContent: 'stretch',
   },
   panel: {
     borderWidth: 1,
