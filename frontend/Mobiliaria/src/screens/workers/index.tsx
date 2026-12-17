@@ -1,6 +1,6 @@
 import Loading from "@components/loading"
 import { IWorker } from "@interfaces/workers"
-import React, { useEffect, useMemo } from "react"
+import React, { useEffect } from "react"
 import { FlatList, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native"
 import AppModal from "@components/AppModal"
 import * as workersService from '../../services/workers';
@@ -8,10 +8,9 @@ import { useTheme } from "@hooks/useTheme";
 import PrimaryButton from "@components/PrimaryButton";
 import AppCard from "@components/AppCard";
 import EmptyState from "@components/EmptyState";
-import RNPickerSelect from 'react-native-picker-select';
-import { ChevronDown, Pencil, Trash2, User } from "lucide-react-native";
+import { Pencil, Trash2, User } from "lucide-react-native";
 import Toast from "react-native-toast-message";
-import { createAppPickerSelectStyle } from "@utils/pickerSelectTheme";
+import AppDropdown from "@components/AppDropdown";
 import ConfirmDialog from "@components/ConfirmDialog";
 import ModalCloseButton from "@components/ModalCloseButton";
 import FloatingAddButton from "@components/FloatingAddButton";
@@ -36,19 +35,6 @@ const Workers = (): JSX.Element => {
 
     const { fonts, colors, layout } = useTheme()
 
-    const pickerSelectStyles = useMemo(() => createAppPickerSelectStyle(colors, fonts), [colors, fonts])
-    const pickerCommon = useMemo(
-        () => ({
-            useNativeAndroidPickerStyle: false as const,
-            darkTheme: true as const,
-            style: pickerSelectStyles,
-            doneText: 'Listo' as const,
-        }),
-        [pickerSelectStyles],
-    )
-    const PickerChevron = (): JSX.Element => (
-        <ChevronDown size={22} color={colors.Morado100} strokeWidth={2} />
-    )
     const formatDate = (date: string): string => {
         if (date.length === 0) return 'Sin fecha'
         return date.replace('T', ' ').split('.')[0]
@@ -303,34 +289,22 @@ const Workers = (): JSX.Element => {
                             <Text style={{ fontFamily: fonts.Inter.Medium, fontSize: 13, color: colors.gris300, marginTop: 16 }}>
                                 Tipo de usuario
                             </Text>
-                            <View
-                                style={{
-                                    marginTop: 8,
-                                    borderRadius: 12,
-                                    borderWidth: 1,
-                                    borderColor: `${colors.Morado100}44`,
-                                    backgroundColor: `${colors.Griss50}0C`,
-                                    paddingHorizontal: 4,
+                            <AppDropdown
+                                style={{ marginTop: 8 }}
+                                placeholder="Selecciona un tipo de usuario"
+                                value={workerNew.rol_usuario || null}
+                                onValueChange={(value) => {
+                                    setWorkerNew({
+                                        ...workerNew,
+                                        rol_usuario: String(value),
+                                    })
                                 }}
-                            >
-                                <RNPickerSelect
-                                    {...pickerCommon}
-                                    Icon={PickerChevron}
-                                    placeholder={{ label: 'Selecciona un tipo de usuario', value: null, color: colors.gris400 }}
-                                    value={workerNew.rol_usuario || null}
-                                    onValueChange={(value) => {
-                                        setWorkerNew({
-                                            ...workerNew,
-                                            rol_usuario: value ?? '',
-                                        })
-                                    }}
-                                    items={[
-                                        { label: 'Administrador', value: 'Administrador' },
-                                        { label: 'Administrativo', value: 'Administrativo' },
-                                        { label: 'Repartidor', value: 'Repartidor' },
-                                    ]}
-                                />
-                            </View>
+                                items={[
+                                    { label: 'Administrador', value: 'Administrador' },
+                                    { label: 'Administrativo', value: 'Administrativo' },
+                                    { label: 'Repartidor', value: 'Repartidor' },
+                                ]}
+                            />
                             <Text style={{ fontFamily: fonts.Inter.Medium, fontSize: 13, color: colors.gris300, marginTop: 16 }}>
                                 Contraseña
                             </Text>

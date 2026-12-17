@@ -6,8 +6,8 @@ import { IWorker } from '@interfaces/workers'
 import * as eventService from '@services/events'
 import * as workersService from '@services/workers'
 import { getLocalYmd, monthToString } from '@utils/dateFormat'
-import { createAppPickerSelectStyle } from '@utils/pickerSelectTheme'
 import { useTheme } from '@hooks/useTheme'
+import AppDropdown from '@components/AppDropdown'
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import {
   FlatList,
@@ -18,8 +18,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native'
-import { Calendar, ChevronDown, ChevronRight, Clock } from 'lucide-react-native'
-import RNPickerSelect from 'react-native-picker-select'
+import { Calendar, ChevronRight, Clock } from 'lucide-react-native'
 import Toast from 'react-native-toast-message'
 
 interface DayEvent {
@@ -41,21 +40,6 @@ const RoutePlanning = (): JSX.Element => {
   const [loading, setLoading] = useState(true)
   const [refreshing, setRefreshing] = useState(false)
   const [savingId, setSavingId] = useState<number | null>(null)
-
-  const pickerSelectStyles = useMemo(() => createAppPickerSelectStyle(colors, fonts), [colors, fonts])
-  const pickerCommon = useMemo(
-    () => ({
-      useNativeAndroidPickerStyle: false as const,
-      darkTheme: true as const,
-      style: pickerSelectStyles,
-      doneText: 'Listo' as const,
-    }),
-    [pickerSelectStyles],
-  )
-
-  const PickerChevron = (): JSX.Element => (
-    <ChevronDown size={22} color={colors.Morado100} strokeWidth={2} />
-  )
 
   const ymd = useMemo(() => getLocalYmd(date), [date])
 
@@ -198,15 +182,14 @@ const RoutePlanning = (): JSX.Element => {
             <Text style={{ fontFamily: fonts.Inter.Medium, fontSize: 12, color: colors.gris300, marginBottom: 6 }}>
               Repartidor
             </Text>
-            <RNPickerSelect
-              {...pickerCommon}
+            <AppDropdown
               value={current}
+              placeholder="Sin asignar"
+              disabled={savingId === item.id_evento}
               onValueChange={(v) => {
-                void assign(item, String(v ?? ''))
+                void assign(item, String(v))
               }}
               items={pickerItems}
-              disabled={savingId === item.id_evento}
-              Icon={PickerChevron}
             />
           </View>
         </View>

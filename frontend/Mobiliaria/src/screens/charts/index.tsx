@@ -1,14 +1,12 @@
 import LottieView from 'lottie-react-native'
-import { useEffect, useRef, useState, useMemo } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ScrollView, Text, View, StyleSheet } from 'react-native'
-import RNPickerSelect from 'react-native-picker-select'
-import { ChevronDown } from 'lucide-react-native'
 import * as reportsService from '@services/reports'
 import Loading from '@components/loading'
 import AppCard from '@components/AppCard'
 import { useTheme } from '@hooks/useTheme'
 import { currencyFormat } from '@utils/dateFormat'
-import { createAppPickerSelectStyle } from '@utils/pickerSelectTheme'
+import AppDropdown from '@components/AppDropdown'
 import { ReportsResponse, SalesKpis } from '@interfaces/reports'
 
 const Charts = (): JSX.Element => {
@@ -17,22 +15,6 @@ const Charts = (): JSX.Element => {
   const [loading, setLoading] = useState(false)
   const [reports, setReports] = useState<ReportsResponse>()
   const { fonts, colors } = useTheme()
-
-  const pickerSelectStyles = useMemo(() => createAppPickerSelectStyle(colors, fonts), [colors, fonts])
-
-  const pickerCommon = useMemo(
-    () => ({
-      useNativeAndroidPickerStyle: false as const,
-      darkTheme: true as const,
-      style: pickerSelectStyles,
-      doneText: 'Listo' as const,
-    }),
-    [pickerSelectStyles],
-  )
-
-  const PickerChevron = (): JSX.Element => (
-    <ChevronDown size={22} color={colors.Morado100} strokeWidth={2} />
-  )
 
   useEffect(() => {
     getReports(1)
@@ -85,28 +67,25 @@ const Charts = (): JSX.Element => {
             <Text style={[styles.intro, { color: colors.gris300, fontFamily: fonts.Inter.Regular }]}>
               Estadísticas de rentas, pagos y eventos. Elige el intervalo de tiempo.
             </Text>
-            <View style={[styles.pickerWrap, { borderBottomColor: `${colors.Griss50}33` }]}>
-              <RNPickerSelect
-                {...pickerCommon}
-                Icon={PickerChevron}
-                value={intervalMonth}
-                onValueChange={(value: number) => getReports(value)}
-                items={[
-                  { label: '1 mes atrás', value: 1 },
-                  { label: '2 meses atrás', value: 2 },
-                  { label: '3 meses atrás', value: 3 },
-                  { label: '4 meses atrás', value: 4 },
-                  { label: '5 meses atrás', value: 5 },
-                  { label: '6 meses atrás', value: 6 },
-                  { label: '7 meses atrás', value: 7 },
-                  { label: '8 meses atrás', value: 8 },
-                  { label: '9 meses atrás', value: 9 },
-                  { label: '10 meses atrás', value: 10 },
-                  { label: '11 meses atrás', value: 11 },
-                  { label: '12 meses atrás', value: 12 },
-                ]}
-              />
-            </View>
+            <AppDropdown
+              style={{ marginTop: 10 }}
+              value={intervalMonth}
+              onValueChange={(value) => getReports(Number(value))}
+              items={[
+                { label: '1 mes atrás', value: 1 },
+                { label: '2 meses atrás', value: 2 },
+                { label: '3 meses atrás', value: 3 },
+                { label: '4 meses atrás', value: 4 },
+                { label: '5 meses atrás', value: 5 },
+                { label: '6 meses atrás', value: 6 },
+                { label: '7 meses atrás', value: 7 },
+                { label: '8 meses atrás', value: 8 },
+                { label: '9 meses atrás', value: 9 },
+                { label: '10 meses atrás', value: 10 },
+                { label: '11 meses atrás', value: 11 },
+                { label: '12 meses atrás', value: 12 },
+              ]}
+            />
           </View>
         </View>
 
