@@ -374,11 +374,11 @@ export const resolveTheme = (mode: ThemeMode): Pick<ThemeType, 'colors' | 'navig
 })
 
 const initialState: ThemeType = {
-  mode: 'dark',
-  realMode: 'dark',
-  colors: colors('dark'),
-  navigationTheme: navigationTheme('dark'),
-  paperTheme: paperTheme('dark')
+  mode: 'light',
+  realMode: 'light',
+  colors: colors('light'),
+  navigationTheme: navigationTheme('light'),
+  paperTheme: paperTheme('light')
 }
 
 export const themeSlice = createSlice({
