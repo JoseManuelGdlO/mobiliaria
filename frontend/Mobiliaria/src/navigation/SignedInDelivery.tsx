@@ -14,11 +14,14 @@ export default function SignedInDelivery(): JSX.Element {
         <Stack.Navigator
             screenOptions={{
                 headerTintColor: colors.title,
-                headerBackTitle: ' '
+                headerBackTitle: ' ',
+                headerShadowVisible: false,
+                headerStyle: { backgroundColor: colors.DarkViolet300 },
+                contentStyle: { backgroundColor: colors.DarkViolet300 },
             }}
         >
             <Stack.Group>
-                <Stack.Screen options={{ title: 'Entregas', headerShown: true, header: () => <BasicHeader hideBackArrow showLogout title='Eventiva trabajadores' /> }} name='Delivery' component={Delivery} />
+                <Stack.Screen options={{ title: 'Entregas', headerShown: true, headerTransparent: false, headerShadowVisible: false, headerStyle: { backgroundColor: colors.DarkViolet300 }, header: () => <BasicHeader hideBackArrow showLogout title='Eventiva trabajadores' /> }} name='Delivery' component={Delivery} />
             </Stack.Group>
         </Stack.Navigator>
     )

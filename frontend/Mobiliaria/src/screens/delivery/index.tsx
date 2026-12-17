@@ -2,6 +2,7 @@ import { useTheme } from "@hooks/useTheme"
 import { convertirEspLetra, mesEspanol } from "@utils/dateFormat"
 import React, { useEffect } from "react"
 import { FlatList, Platform, Text, TextInput, TouchableOpacity, View, PermissionsAndroid } from 'react-native'
+import { ChevronDown, ChevronUp } from 'lucide-react-native'
 import * as workersService from '@services/workers'
 import Loading from "@components/loading"
 import { IEventDelivery, IInvDelivery } from "@interfaces/event-delivery"
@@ -29,8 +30,9 @@ const Delivery = (): JSX.Element => {
     const [days, setDays] = React.useState<IDays[]>([])
     const [events, setEvents] = React.useState<IEventDelivery[]>([])
     const [loading, setLoading] = React.useState<boolean>(true)
+    const [openId, setOpenId] = React.useState<number | null>(null)
 
-    const { fonts, colors, layout } = useTheme()
+    const { fonts, colors, layout, mode } = useTheme()
     const dayCardWidth = layout.isTablet ? 118 : (layout.width - 28) / 5
     const { user, token } = useReduxUser()
 
@@ -202,6 +204,7 @@ const Delivery = (): JSX.Element => {
         }
 
         setDays([...daysLocal])
+        setOpenId(null)
         setLoading(true)
         getRequestDay(day.requestdate)
     }
@@ -209,109 +212,148 @@ const Delivery = (): JSX.Element => {
     const keyExtractor = (item: IDays, index: number): string => item.dayNumber.toString() + index.toString()
     const keyEventExtractor = (item: any, index: number): string => item.id_evento.toString() + index.toString()
 
+    const monthLabel = (month: string): string => {
+        const names = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic']
+        return names[Number(month) - 1] ?? ''
+    }
+
     const renderItem = ({
         item,
-        index
     }: {
         item: IDays
         index: number
     }): JSX.Element => {
         return (
-            <>
-                <TouchableOpacity
-                    onPress={() => clickButtons(item)}
+            <TouchableOpacity
+                onPress={() => clickButtons(item)}
+                activeOpacity={0.85}
+                style={{ width: dayCardWidth, marginHorizontal: 2, paddingTop: 8 }}
+            >
+                <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 10, right: 10, zIndex: 2, flexDirection: 'row', justifyContent: 'space-between' }}>
+                    {[0, 1, 2, 3].map((ring) => (
+                        <View key={ring} style={{ width: 6, height: 16, borderRadius: 3, backgroundColor: '#1C1C1E' }} />
+                    ))}
+                </View>
+                <View
                     style={{
-                        width: dayCardWidth,
-                        marginHorizontal: 2,
-                        backgroundColor: item.selected ? colors.Morado600 : `${colors.white}0B`,
-                        borderRadius: 14,
-                        height: 94,
-                        justifyContent: 'center',
-                        alignItems: 'center',
-                        borderWidth: 1,
-                        borderColor: item.selected ? `${colors.Morado100}AA` : `${colors.white}1F`
-                    }}>
-                    <View
-                        style={{
-                            width: 7,
-                            height: 7,
-                            borderRadius: 99,
-                            marginBottom: 8,
-                            backgroundColor: item.selected ? colors.white : `${colors.white}22`,
-                        }}
-                    />
-                    <Text style={{ fontFamily: fonts.Inter.SemiBold, color: item.selected ? colors.white : colors.gris300, fontSize: 21 }}>{item.letter}</Text>
-                    <Text style={{ fontFamily: fonts.Inter.Medium, paddingTop: 4, color: item.selected ? colors.white : colors.gris300, fontSize: 15 }}>{item.dayNumber}</Text>
-                </TouchableOpacity>
-            </>
+                        borderRadius: 12,
+                        overflow: 'hidden',
+                        backgroundColor: '#FFFFFF',
+                        borderWidth: item.selected ? 2 : 1,
+                        borderColor: item.selected ? '#1A1A1A' : '#E4E4E7',
+                        shadowColor: '#1A1A1A',
+                        shadowOffset: { width: 0, height: 2 },
+                        shadowOpacity: item.selected ? 0.16 : 0.06,
+                        shadowRadius: item.selected ? 5 : 3,
+                        elevation: item.selected ? 3 : 1,
+                    }}
+                >
+                    <View style={{ height: 26, backgroundColor: '#C23B3B', alignItems: 'center', justifyContent: 'center' }}>
+                        <Text style={{ color: '#FFFFFF', fontFamily: fonts.Inter.SemiBold, fontSize: 12 }}>
+                            {monthLabel(item.month)}
+                        </Text>
+                    </View>
+                    <View style={{ alignItems: 'center', paddingTop: 8, paddingBottom: 10 }}>
+                        <Text style={{ color: '#1A1A1A', fontFamily: fonts.Inter.Medium, fontSize: 12 }}>{item.letter}</Text>
+                        <Text style={{ color: '#1A1A1A', fontFamily: fonts.Inter.SemiBold, fontSize: 22, marginTop: 2 }}>
+                            {item.dayNumber.trim()}
+                        </Text>
+                    </View>
+                </View>
+            </TouchableOpacity>
         )
     }
 
     const renderEventsItem = ({
         item,
-        index
     }: {
         item: IEventDelivery
         index: number
     }): JSX.Element => {
+        const open = openId === item.id_evento
+        const pickup = item.tipo_evento === 'recoleccion'
+        const place = (item.direccion_evento ?? '').trim()
+        const hour = pickup ? item.hora_recoleccion_evento : item.hora_envio_evento
+        const accent = colors.Morado600
+        const hourColor = mode === 'light' ? colors.Morado600 : colors.Morado100
         return (
             <View style={{ paddingHorizontal: 12, paddingBottom: 12 }}>
                 <AppCard padding={16}>
-                    <View style={{ width: '100%', alignItems: 'center' }}>
-                        <Text numberOfLines={2} style={{ color: colors.Morado100, fontFamily: fonts.Inter.SemiBold, fontSize: 16, textAlign: 'center' }}>{item.nombre_evento}</Text>
-                        <Text numberOfLines={2} style={{ paddingTop: 5, color: colors.gris300, fontFamily: fonts.Inter.Regular, fontSize: 13, textAlign: 'center' }}>{item.nombre_titular_evento}</Text>
-                        <Text style={{ paddingTop: 10, fontFamily: fonts.Inter.Regular, fontSize: 12, color: colors.Griss100 }}>{item.telefono_titular_evento}</Text>
-                    </View>
-                    <View>
-                        <Text style={{ color: colors.primario300, paddingTop: 12, fontFamily: fonts.Inter.SemiBold, fontSize: 15 }}>Envío</Text>
-                        <Text numberOfLines={3} style={{ fontFamily: fonts.Inter.Regular, fontSize: 13, color: colors.Griss50, marginTop: 4 }}>Dirección: {item.direccion_evento}</Text>
-                        <TouchableOpacity onPress={() => {
-                            Linking.openURL(item?.url)
-                        }}>
-                            <Text numberOfLines={1} style={{ fontFamily: fonts.Inter.Regular, fontSize: 12, color: colors.Morado100, marginTop: 4 }}>URL: {item.url}</Text>
-                        </TouchableOpacity>
-                        <Text numberOfLines={1} style={{ fontFamily: fonts.Inter.SemiBold, fontSize: 12, color: colors.gris300, marginTop: 4 }}>Hora de {item.tipo_evento === 'recoleccion' ? 'recolección: ' + item.hora_recoleccion_evento : 'envío: ' + item.hora_envio_evento}</Text>
-                    </View>
-                    <View>
-                        <FlatList
-                            data={item.inventario}
-                            style={{ flexGrow: 0, width: '100%', paddingTop: 10 }}
-                            renderItem={({
-                                item,
-                                index
-                            }: {
-                                item: IInvDelivery
-                                index: number
-                            }) => {
-                                return (
-                                    <View style={{ flexDirection: 'row', width: '100%', justifyContent: 'space-between', backgroundColor: String(index / 2).includes('.') ? `${colors.white}08` : `${colors.white}15`, paddingHorizontal: 8, paddingVertical: 5, borderRadius: 6, marginBottom: 4 }}>
-                                        <Text numberOfLines={1} style={{ fontFamily: fonts.Inter.Regular, fontSize: 12, flex: 1, color: colors.Griss50 }}>{item.nombre_mob}</Text>
-                                        <Text style={{ fontFamily: fonts.Inter.SemiBold, fontSize: 12, color: colors.Griss50 }}>{item.ocupados}</Text>
-                                    </View>
-                                )
-
-                            }}
-                            keyExtractor={(item, index) => index.toString() + item.id_mob.toString()}
-                        />
-                    </View>
-                    <View>
-                        <Text style={{ color: colors.primario300, paddingTop: 10, fontFamily: fonts.Inter.Medium, fontSize: 14 }}>Tus observaciones</Text>
-                        <View style={{ backgroundColor: `${colors.white}10`, borderWidth: 1, borderColor: `${colors.white}16`, width: '100%', minHeight: 30, borderRadius: 10, marginTop: 5, paddingHorizontal: 10, paddingBottom: 8 }}>
-                            <TextInput
-                                placeholder="Escribe una observación"
-                                placeholderTextColor={colors.gris300}
-                                style={{ fontFamily: fonts.Inter.Regular, fontSize: 12, width: '100%', minHeight: 30, color: colors.Griss100 }}
+                    <TouchableOpacity
+                        activeOpacity={0.8}
+                        onPress={() => setOpenId(open ? null : item.id_evento)}
+                    >
+                        <View style={{ flexDirection: 'row', alignItems: 'flex-start' }}>
+                            <View style={{ flex: 1, paddingRight: 8 }}>
+                                <Text numberOfLines={1} style={{ color: colors.Griss50, fontFamily: fonts.Inter.SemiBold, fontSize: 18 }}>
+                                    {item.nombre_titular_evento}
+                                </Text>
+                                <Text style={{ color: colors.gris300, fontFamily: fonts.Inter.Medium, fontSize: 12, marginTop: 10 }}>
+                                    {pickup ? 'Recolección' : 'Envío'}
+                                </Text>
+                                <Text numberOfLines={open ? 3 : 1} style={{ color: colors.Griss50, fontFamily: fonts.Inter.Medium, fontSize: 15, marginTop: 2 }}>
+                                    {place.length > 0 ? place : 'Sin dirección'}
+                                </Text>
+                                <Text style={{ color: hourColor, fontFamily: fonts.Inter.SemiBold, fontSize: 14, marginTop: 8 }}>
+                                    {pickup ? 'Hora de recolección' : 'Hora de envío'} {hour}
+                                </Text>
+                            </View>
+                            {open
+                                ? <ChevronUp size={20} color={colors.gris300} strokeWidth={2.25} />
+                                : <ChevronDown size={20} color={colors.gris300} strokeWidth={2.25} />}
+                        </View>
+                    </TouchableOpacity>
+                    {open && (
+                        <View>
+                            <Text style={{ color: colors.gris300, fontFamily: fonts.Inter.Regular, fontSize: 13, marginTop: 14 }}>
+                                {item.nombre_evento}
+                            </Text>
+                            <Text style={{ color: colors.gris300, fontFamily: fonts.Inter.Regular, fontSize: 13, marginTop: 4 }}>
+                                {item.telefono_titular_evento}
+                            </Text>
+                            {(item.url ?? '').length > 0 && (
+                                <TouchableOpacity onPress={() => { Linking.openURL(item.url).catch(console.log) }}>
+                                    <Text numberOfLines={1} style={{ fontFamily: fonts.Inter.Medium, fontSize: 14, color: accent, marginTop: 8 }}>
+                                        {item.url}
+                                    </Text>
+                                </TouchableOpacity>
+                            )}
+                            <FlatList
+                                data={item.inventario}
+                                style={{ flexGrow: 0, width: '100%', paddingTop: 12 }}
+                                scrollEnabled={false}
+                                renderItem={({
+                                    item: piece,
+                                }: {
+                                    item: IInvDelivery
+                                    index: number
+                                }) => {
+                                    return (
+                                        <View style={{ flexDirection: 'row', width: '100%', justifyContent: 'space-between', paddingVertical: 6 }}>
+                                            <Text numberOfLines={1} style={{ fontFamily: fonts.Inter.Regular, fontSize: 14, flex: 1, color: colors.Griss50 }}>{piece.nombre_mob}</Text>
+                                            <Text style={{ fontFamily: fonts.Inter.SemiBold, fontSize: 14, color: colors.Griss50, marginLeft: 12 }}>{piece.ocupados}</Text>
+                                        </View>
+                                    )
+                                }}
+                                keyExtractor={(piece, pieceIndex) => pieceIndex.toString() + piece.id_mob.toString()}
+                            />
+                            <Text style={{ color: colors.Griss50, fontFamily: fonts.Inter.SemiBold, fontSize: 15, marginTop: 8 }}>Observaciones</Text>
+                            <View style={{ borderWidth: 1, borderColor: `${colors.Griss50}22`, width: '100%', minHeight: 44, borderRadius: 12, marginTop: 8, paddingHorizontal: 12 }}>
+                                <TextInput
+                                    placeholder="Escribe una observación"
+                                    placeholderTextColor={colors.gris300}
+                                    style={{ fontFamily: fonts.Inter.Regular, fontSize: 15, width: '100%', minHeight: 44, color: colors.Griss50 }}
+                                />
+                            </View>
+                            <PrimaryButton
+                                containerStyle={{ width: '100%', paddingVertical: 12, marginTop: 12 }}
+                                backgroundButton={pickup ? colors.red : colors.Morado600}
+                                textStyle={{ fontFamily: fonts.Inter.SemiBold, fontSize: 15, color: '#FFFFFF' }}
+                                onPress={() => console.log('hola')}
+                                title={pickup ? 'Inventario recogido' : 'Inventario entregado'}
                             />
                         </View>
-                        <PrimaryButton
-                            containerStyle={{ width: '100%', paddingVertical: 8, marginTop: 10 }}
-                            backgroundButton={item.tipo_evento === 'recoleccion' ? colors.red : colors.Morado600}
-                            textStyle={{ fontFamily: fonts.Inter.SemiBold, fontSize: 12, color: colors.white }}
-                            onPress={() => console.log('hola')}
-                            title={item.tipo_evento === 'recoleccion' ? 'INVENTARIO RECOGIDO' : 'INVENTARIO ENTREGADO'}
-                        />
-
-                    </View>
+                    )}
                 </AppCard>
             </View>
         )
@@ -346,13 +388,17 @@ const Delivery = (): JSX.Element => {
                                     data={days}
                                     horizontal
                                     style={{ flexGrow: 0, width: '100%' }}
-                                    contentContainerStyle={{ paddingHorizontal: layout.contentHorizontalPadding - 10, paddingBottom: 10, flexGrow: 0 }}
+                                    contentContainerStyle={{ paddingHorizontal: layout.contentHorizontalPadding - 10, paddingTop: 16, paddingBottom: 10, flexGrow: 0 }}
                                     renderItem={renderItem}
                                     keyExtractor={keyExtractor}
                                     showsHorizontalScrollIndicator={false}
                                 />
-                                <View key={2}>
-                                    <Text style={{ fontFamily: fonts.Inter.Regular, paddingHorizontal: 18, color: colors.white, paddingBottom: 8 }}>Eventiva Delivery</Text>
+                                <View key={2} style={{ paddingTop: 8, paddingBottom: 10 }}>
+                                    <Text style={{ fontFamily: fonts.Inter.SemiBold, fontSize: 18, paddingHorizontal: 16, color: colors.Griss50 }}>
+                                        {Number(days.find((day) => day.selected)?.dayNumber) === new Date().getDate()
+                                            ? 'Pendientes de hoy'
+                                            : `Pendientes del ${Number(days.find((day) => day.selected)?.dayNumber) || ''}`}
+                                    </Text>
                                 </View>
                             </View>
                         )
@@ -362,12 +408,14 @@ const Delivery = (): JSX.Element => {
                     data={events}
                     style={{ flexGrow: 0, width: '100%' }}
                     contentContainerStyle={{ paddingBottom: 20 }}
+                    keyboardShouldPersistTaps="always"
+                    keyboardDismissMode="none"
                     renderItem={renderEventsItem}
                     scrollEnabled
                     keyExtractor={keyEventExtractor}
                 />
             </View>
-            <Loading loading={loading}></Loading>
+            <Loading loading={loading && events.length === 0}></Loading>
         </View>
     )
 }

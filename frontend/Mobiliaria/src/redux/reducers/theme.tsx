@@ -248,8 +248,35 @@ const colors = (_mode: ThemeMode): Colors => {
       },
   }
 
-  if (_mode !== 'light') {
-    return palette
+  if (_mode === 'dark') {
+    const page = '#2B303A'
+    const card = '#3A4150'
+    return {
+      ...palette,
+      white: page,
+      background: page,
+      DarkViolet300: page,
+      DarkBlack400: page,
+      DarkBlack500: page,
+      darkBlack400: page,
+      darkBlack500: page,
+      FillsAndStrokes400: card,
+      FillsAndStrokes500: page,
+      Neutral800: card,
+      Neutral900: page,
+      background_parts: {
+        ...palette.background_parts,
+        footer: '#323844',
+        header: page,
+        card,
+        secondaryButton: '#323844',
+        courseDetailCard: card,
+        feedCard: card,
+        profileCard: card,
+        profileDropDown: card,
+        profileCardIcon: page,
+      },
+    }
   }
 
   return {
