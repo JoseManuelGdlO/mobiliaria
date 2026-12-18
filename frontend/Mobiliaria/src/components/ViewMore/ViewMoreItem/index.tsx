@@ -6,7 +6,7 @@ import { useTheme } from '@hooks/useTheme'
 import { useNavigation } from '@react-navigation/native'
 import { StackNavigationProp } from '@react-navigation/stack'
 import { NavigationScreens } from '@interfaces/navigation'
-import ArrowRight from '@assets/images/icons/ArrowRight'
+import { ChevronRight } from 'lucide-react-native'
 
 export interface Option {
   name: string
@@ -74,7 +74,7 @@ const ViewMoreItem = ({
             <Text style={[styles.title, textStyle]}>{name}</Text>
           </View>
           {
-            !hideRightArrow && <ArrowRight />
+            !hideRightArrow && <ChevronRight size={18} color={colors.gris300} strokeWidth={2} />
           }
         </View>
       </TouchableRipple>

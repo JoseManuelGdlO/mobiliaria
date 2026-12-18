@@ -1,13 +1,14 @@
 import AppCard from '@components/AppCard'
 import KpiCard from '@components/KpiCard'
-import PrimaryButton from '@components/PrimaryButton'
 import { useTheme } from '@hooks/useTheme'
 import { IPayments } from '@interfaces/payments'
 import Clients from '@screens/clients/clients'
 import Payments from '@screens/payments'
 import * as paymentService from '@services/payments'
+import { Banknote, Users } from 'lucide-react-native'
 import React, { useEffect, useMemo, useState } from 'react'
-import { StyleSheet, Text, View } from 'react-native'
+import { Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import useReduxUser from '@hooks/useReduxUser'
 import { canAccess } from '@utils/permissions'
 import { useLayoutMetrics } from '@theme/layout'
@@ -15,8 +16,15 @@ import { useLayoutMetrics } from '@theme/layout'
 type CrmTab = 'seguimiento' | 'clientes' | 'pagos'
 
 const CRM = (): JSX.Element => {
-  const { colors, fonts } = useTheme()
-  const { isTablet, contentHorizontalPadding } = useLayoutMetrics()
+  const { colors, fonts, mode } = useTheme()
+  const pendingColor = mode === 'light' ? colors.error400 : colors.red
+  const paidColor = mode === 'light' ? colors.success500 : colors.exito400
+  const balanceColor = mode === 'light' ? colors.Morado600 : colors.Morado100
+  const contactColor = mode === 'light' ? colors.primario500 : colors.primario300
+  const insets = useSafeAreaInsets()
+  const { contentHorizontalPadding } = useLayoutMetrics()
+  const page = colors.DarkViolet300
+  const strip = mode === 'light' ? '#E3E7F0' : '#12141C'
   const { user } = useReduxUser()
   const canSeeFinance = canAccess(user?.rol_usuario, 'finance')
   const [activeTab, setActiveTab] = useState<CrmTab>('seguimiento')
@@ -34,9 +42,9 @@ const CRM = (): JSX.Element => {
   }, [canSeeFinance])
 
   const kpis = useMemo(() => {
-    const pending = snapshot.filter((item) => Number(item.saldo ?? 0) > 0)
+    const pending = snapshot.filter((item) => Number(item.pagado_evento) !== 1)
     const dueThisPage = pending.reduce((acc, item) => acc + Number(item.saldo ?? 0), 0)
-    const paid = snapshot.length - pending.length
+    const paid = snapshot.filter((item) => Number(item.pagado_evento) === 1).length
     return { pending: pending.length, paid, dueThisPage }
   }, [snapshot])
 
@@ -45,58 +53,77 @@ const CRM = (): JSX.Element => {
     if (activeTab === 'pagos' && canSeeFinance) return <Payments />
 
     return (
-      <View style={[styles.overviewWrap, { paddingHorizontal: contentHorizontalPadding }]}>
+      <ScrollView
+        style={styles.body}
+        contentContainerStyle={[styles.overviewWrap, { paddingHorizontal: contentHorizontalPadding, paddingBottom: insets.bottom + 24 }]}
+        keyboardShouldPersistTaps="handled"
+      >
         <Text style={[styles.title, { color: colors.Griss50, fontFamily: fonts.Inter.SemiBold }]}>
           Seguimiento diario CRM
         </Text>
         <Text style={[styles.subtitle, { color: colors.gris300, fontFamily: fonts.Inter.Regular }]}>
           Prioriza cobranza y contacto de clientes desde un solo módulo.
         </Text>
-        <View style={styles.kpiRow}>
-          <KpiCard label='Pendientes' value={String(kpis.pending)} />
-          <KpiCard label='Pagados' value={String(kpis.paid)} />
-          <KpiCard label='Saldo visible' value={`$${kpis.dueThisPage.toFixed(2)}`} hint='Basado en la carga inicial' />
+        <View style={styles.kpiStack}>
+          <KpiCard style={styles.kpiFull} accent={pendingColor} label='Pendientes' value={String(kpis.pending)} />
+          <KpiCard style={styles.kpiFull} accent={paidColor} label='Pagados' value={String(kpis.paid)} />
+          <KpiCard style={styles.kpiFull} accent={balanceColor} label='Saldo visible' value={`$${kpis.dueThisPage.toFixed(2)}`} hint='Basado en la carga inicial' />
         </View>
-        <AppCard>
-          <Text style={{ color: colors.Morado100, fontFamily: fonts.Inter.SemiBold, fontSize: 15 }}>Acciones rápidas</Text>
+        <AppCard style={styles.actionsCard}>
+          <Text style={{ color: colors.Griss50, fontFamily: fonts.Inter.SemiBold, fontSize: 15 }}>Acciones rápidas</Text>
           <View style={styles.quickActions}>
             {canSeeFinance && (
-              <PrimaryButton
-                title='Ver pagos pendientes'
+              <TouchableOpacity
                 onPress={() => setActiveTab('pagos')}
-                containerStyle={{ marginTop: 10, paddingVertical: 8 }}
-              />
+                style={[styles.quickButton, { backgroundColor: `${pendingColor}16` }]}
+              >
+                <Banknote size={18} color={pendingColor} strokeWidth={2.25} />
+                <Text style={[styles.quickLabel, { color: pendingColor, fontFamily: fonts.Inter.SemiBold }]}>Ver pagos pendientes</Text>
+              </TouchableOpacity>
             )}
-            <PrimaryButton
-              title='Contactar clientes'
+            <TouchableOpacity
               onPress={() => setActiveTab('clientes')}
-              containerStyle={{ marginTop: 8, paddingVertical: 8 }}
-              backgroundButton={colors.primario300}
-            />
+              style={[styles.quickButton, { backgroundColor: `${contactColor}18` }]}
+            >
+              <Users size={18} color={contactColor} strokeWidth={2.25} />
+              <Text style={[styles.quickLabel, { color: contactColor, fontFamily: fonts.Inter.SemiBold }]}>Contactar clientes</Text>
+            </TouchableOpacity>
           </View>
         </AppCard>
-      </View>
+      </ScrollView>
     )
   }
 
+  const tabs: { id: CrmTab, label: string }[] = [
+    { id: 'seguimiento', label: 'Seguimiento' },
+    { id: 'clientes', label: 'Clientes' },
+    { id: 'pagos', label: 'Pagos' },
+  ].filter((tab) => (tab.id === 'pagos' ? canSeeFinance : true))
+
   return (
-    <View style={[styles.root, { backgroundColor: colors.DarkViolet300 }]}>
-      <View style={[styles.tabsRow, isTablet && styles.tabsRowTablet, { borderBottomColor: `${colors.Griss50}22`, paddingHorizontal: contentHorizontalPadding }]}>
-        {[
-          { id: 'seguimiento', label: 'Seguimiento' },
-          { id: 'clientes', label: 'Clientes' },
-          { id: 'pagos', label: 'Pagos' },
-        ].filter((tab) => (tab.id === 'pagos' ? canSeeFinance : true)).map((tab) => {
+    <View style={[styles.root, { backgroundColor: page }]}>
+      <View style={[styles.strip, { backgroundColor: strip }]}>
+        {tabs.map((tab) => {
           const active = activeTab === tab.id
           return (
-            <PrimaryButton
+            <Pressable
               key={tab.id}
-              title={tab.label}
-              onPress={() => setActiveTab(tab.id as CrmTab)}
-              containerStyle={[styles.tabButton, isTablet && styles.tabButtonTablet]}
-              backgroundButton={active ? colors.Morado600 : `${colors.white}14`}
-              textStyle={{ color: active ? colors.white : colors.gris300, fontFamily: fonts.Inter.SemiBold, fontSize: 12 }}
-            />
+              onPress={() => setActiveTab(tab.id)}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: active }}
+              style={[styles.tab, active ? { backgroundColor: page } : { backgroundColor: 'transparent' }]}
+            >
+              <Text
+                numberOfLines={1}
+                style={{
+                  fontFamily: active ? fonts.Inter.SemiBold : fonts.Inter.Medium,
+                  fontSize: 14,
+                  color: active ? colors.Griss50 : colors.gris300,
+                }}
+              >
+                {tab.label}
+              </Text>
+            </Pressable>
           )
         })}
       </View>
@@ -107,16 +134,18 @@ const CRM = (): JSX.Element => {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  tabsRow: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 12, paddingVertical: 10, borderBottomWidth: 1 },
-  tabsRowTablet: { justifyContent: 'flex-start', gap: 10 },
-  tabButton: { minWidth: 110, paddingVertical: 7, borderRadius: 10 },
-  tabButtonTablet: { minWidth: 132 },
+  strip: { flexDirection: 'row', alignItems: 'flex-end', paddingHorizontal: 10, paddingTop: 10, gap: 6 },
+  tab: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 11, paddingHorizontal: 8, borderTopLeftRadius: 14, borderTopRightRadius: 14 },
   body: { flex: 1 },
-  overviewWrap: { paddingHorizontal: 16, paddingTop: 12 },
+  overviewWrap: { paddingTop: 12 },
   title: { fontSize: 18 },
-  subtitle: { fontSize: 13, marginTop: 5, marginBottom: 12 },
-  kpiRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
-  quickActions: { marginTop: 6 },
+  subtitle: { fontSize: 13, marginTop: 5 },
+  kpiStack: { marginTop: 14, marginBottom: 16, gap: 8 },
+  kpiFull: { width: '100%', marginBottom: 0 },
+  actionsCard: { marginTop: 0 },
+  quickActions: { marginTop: 12, gap: 8 },
+  quickButton: { flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 12, paddingVertical: 12, paddingHorizontal: 12 },
+  quickLabel: { fontSize: 14 },
 })
 
 export default CRM

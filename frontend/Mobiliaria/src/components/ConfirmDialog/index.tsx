@@ -1,6 +1,6 @@
 import React from 'react'
 import { Text, TouchableOpacity, View } from 'react-native'
-import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons'
+import { CircleAlert, CircleHelp } from 'lucide-react-native'
 import AppModal from '@components/AppModal'
 import { useTheme } from '@hooks/useTheme'
 
@@ -18,6 +18,8 @@ export interface ConfirmDialogProps {
   cancelLabel?: string
   /** danger = acción destructiva (botón de confirmar en rojo). */
   tone?: ConfirmDialogTone
+  /** Dentro de un modal ya abierto. Un segundo Modal en iOS no se muestra y traba el scroll. */
+  embedded?: boolean
 }
 
 /**
@@ -32,6 +34,7 @@ const ConfirmDialog = ({
   confirmLabel = 'Continuar',
   cancelLabel = 'Cancelar',
   tone = 'default',
+  embedded = false,
 }: ConfirmDialogProps): JSX.Element => {
   const { fonts, colors } = useTheme()
 
@@ -42,11 +45,10 @@ const ConfirmDialog = ({
   const isDanger = tone === 'danger'
   const confirmBg = isDanger ? colors.red : colors.Morado600
   const iconBg = isDanger ? `${colors.red}28` : `${colors.Morado600}33`
-  const iconName = isDanger ? 'alert-circle-outline' : 'help-circle-outline'
+  const StatusIcon = isDanger ? CircleAlert : CircleHelp
   const iconColor = isDanger ? colors.red : colors.Morado100
 
-  return (
-    <AppModal visible={open} onRequestClose={notsure} animationType="fade" dismissOnBackdropPress>
+  const card = (
       <View style={{ paddingHorizontal: 22, paddingTop: 22, paddingBottom: 20 }}>
         <View style={{ alignItems: 'center', marginBottom: 16 }}>
           <View
@@ -61,7 +63,7 @@ const ConfirmDialog = ({
               borderColor: isDanger ? `${colors.red}44` : `${colors.Morado100}44`,
             }}
           >
-            <MaterialCommunityIcons name={iconName} size={30} color={iconColor} />
+            <StatusIcon size={30} color={iconColor} strokeWidth={2} />
           </View>
         </View>
         <Text
@@ -125,6 +127,27 @@ const ConfirmDialog = ({
           </TouchableOpacity>
         </View>
       </View>
+  )
+
+  if (embedded) {
+    return (
+      <View
+        style={{
+          borderRadius: 20,
+          overflow: 'hidden',
+          backgroundColor: colors.background_parts.card,
+          borderWidth: 1,
+          borderColor: `${colors.Griss50}22`,
+        }}
+      >
+        {card}
+      </View>
+    )
+  }
+
+  return (
+    <AppModal visible={open} onRequestClose={notsure} animationType="fade" dismissOnBackdropPress>
+      {card}
     </AppModal>
   )
 }

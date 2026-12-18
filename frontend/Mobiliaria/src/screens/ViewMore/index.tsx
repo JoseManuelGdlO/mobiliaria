@@ -1,12 +1,12 @@
 /* eslint-disable  @typescript-eslint/strict-boolean-expressions */
-import { View, FlatList, Text } from 'react-native'
+import { View, FlatList, Text, Pressable } from 'react-native'
 import React from 'react'
 import ViewMoreItem from '@components/ViewMore/ViewMoreItem'
 import CloseSessionButton from '@components/ViewMore/CloseSessionButton'
 import { useViewMoreMenuOptions } from '@shared/profile/ViewMoreOptions'
 import { useTheme } from '@hooks/useTheme'
 import useReduxUser from '@hooks/useReduxUser'
-import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons'
+import { User } from 'lucide-react-native'
 
 export interface Option {
   name: string
@@ -18,7 +18,7 @@ export interface Option {
 }
 
 const ViewMore = (): JSX.Element => {
-  const { colors, fonts } = useTheme()
+  const { colors, fonts, mode, setTheme } = useTheme()
   const { user } = useReduxUser()
   const options: Option[] = useViewMoreMenuOptions()
   const renderItem = ({ item }: { item: Option }): JSX.Element => <ViewMoreItem {...item} />
@@ -32,7 +32,7 @@ const ViewMore = (): JSX.Element => {
           paddingVertical: 14,
           borderWidth: 1,
           borderColor: `${colors.Morado100}33`,
-          backgroundColor: `${colors.white}0A`,
+          backgroundColor: colors.background_parts.card,
           flexDirection: 'row',
           alignItems: 'center',
         }}
@@ -48,7 +48,7 @@ const ViewMore = (): JSX.Element => {
             marginRight: 12,
           }}
         >
-          <MaterialCommunityIcons name="account-outline" size={24} color={colors.Morado100} />
+          <User size={24} color={colors.Morado100} strokeWidth={2} />
         </View>
         <View style={{ flex: 1 }}>
           <Text style={{ fontFamily: fonts.Inter.SemiBold, fontSize: 16, color: colors.Griss50 }}>
@@ -59,8 +59,52 @@ const ViewMore = (): JSX.Element => {
           </Text>
         </View>
       </View>
-      <Text style={{ fontFamily: fonts.Inter.Medium, fontSize: 13, color: colors.gris300, marginTop: 12, marginLeft: 2 }}>
-        Menú
+      <Text style={{ fontFamily: fonts.Inter.Medium, fontSize: 13, color: colors.gris300, marginTop: 18, marginLeft: 2 }}>
+        Apariencia
+      </Text>
+      <View
+        style={{
+          marginTop: 8,
+          flexDirection: 'row',
+          padding: 4,
+          borderRadius: 14,
+          backgroundColor: mode === 'light' ? '#E3E7F0' : '#12141C',
+        }}
+      >
+        {([
+          { id: 'dark' as const, label: 'Oscuro' },
+          { id: 'light' as const, label: 'Claro' },
+        ]).map((option) => {
+          const selected = mode === option.id
+          return (
+            <Pressable
+              key={option.id}
+              onPress={() => setTheme(option.id)}
+              accessibilityRole="button"
+              accessibilityState={{ selected }}
+              style={{
+                flex: 1,
+                paddingVertical: 10,
+                borderRadius: 11,
+                backgroundColor: selected ? colors.background_parts.card : 'transparent',
+              }}
+            >
+              <Text
+                style={{
+                  textAlign: 'center',
+                  color: selected ? colors.Griss50 : colors.gris300,
+                  fontFamily: selected ? fonts.Inter.SemiBold : fonts.Inter.Medium,
+                  fontSize: 14,
+                }}
+              >
+                {option.label}
+              </Text>
+            </Pressable>
+          )
+        })}
+      </View>
+      <Text style={{ fontFamily: fonts.Inter.Medium, fontSize: 13, color: colors.gris300, marginTop: 18, marginLeft: 2 }}>
+        Herramientas
       </Text>
     </View>
   )
@@ -70,7 +114,7 @@ const ViewMore = (): JSX.Element => {
       <FlatList
         bounces={false}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingVertical: 12, paddingBottom: 32 }}
+        contentContainerStyle={{ paddingVertical: 12, paddingBottom: 116 }}
         ListHeaderComponent={listHeader}
         data={options}
         renderItem={renderItem}

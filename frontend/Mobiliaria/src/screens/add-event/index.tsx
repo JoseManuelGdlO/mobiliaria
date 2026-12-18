@@ -1,6 +1,6 @@
 import { NavigationScreens } from '@interfaces/navigation'
 import { StackNavigationProp, StackScreenProps } from '@react-navigation/stack'
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import {
     Linking,
     Platform,
@@ -24,13 +24,24 @@ import DatePickerComponent from '@components/datepicker'
 import Toast from 'react-native-toast-message'
 import * as eventService from '@services/events'
 import ConfirmDialog from '@components/ConfirmDialog'
-import RNPickerSelect from 'react-native-picker-select'
 import SelectStreetMap from '@components/select-street-map'
+import AppDropdown from '@components/AppDropdown'
 import MultiSelect from 'react-native-multiple-select'
-import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons'
+import {
+    Banknote,
+    CalendarHeart,
+    CalendarSync,
+    ChevronDown,
+    ChevronUp,
+    CirclePlus,
+    Clock,
+    MapPin,
+    MapPinned,
+    Package,
+    X,
+} from 'lucide-react-native'
 import AppCard from '@components/AppCard'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { createAppPickerSelectStyle } from '@utils/pickerSelectTheme'
 
 export enum ETypesPicker {
     Recolection = 1,
@@ -108,22 +119,6 @@ const AddEvent = ({ route }: StackScreenProps<NavigationScreens, 'AddEvent'>): J
         paddingHorizontal: 14,
         marginTop: 8,
     } as const
-
-    const pickerSelectStyles = useMemo(() => createAppPickerSelectStyle(colors, fonts), [colors, fonts])
-
-    const pickerCommon = useMemo(
-        () => ({
-            useNativeAndroidPickerStyle: false as const,
-            darkTheme: true as const,
-            style: pickerSelectStyles,
-            doneText: 'Listo' as const,
-        }),
-        [pickerSelectStyles],
-    )
-
-    const PickerChevron = (): JSX.Element => (
-        <MaterialCommunityIcons name="chevron-down" size={22} color={colors.Morado100} />
-    )
 
     const submit = async () => {
         if ((toggleSwitch && recTime === 0) || (toggleSwitch && selectedItems.length === 0)) {
@@ -316,13 +311,12 @@ const AddEvent = ({ route }: StackScreenProps<NavigationScreens, 'AddEvent'>): J
                             onPress={() => toggleAccordion('datos')}
                             style={{ flexDirection: 'row', alignItems: 'center', padding: 14 }}
                         >
-                            <MaterialCommunityIcons
-                                name={accordion.datos ? 'chevron-up' : 'chevron-down'}
-                                size={22}
-                                color={colors.Morado100}
-                                style={{ marginRight: 8 }}
-                            />
-                            <MaterialCommunityIcons name="calendar-star" size={24} color={colors.Morado100} style={{ marginRight: 10 }} />
+                            {accordion.datos ? (
+                                <ChevronUp size={22} color={colors.Morado100} strokeWidth={2} style={{ marginRight: 8 }} />
+                            ) : (
+                                <ChevronDown size={22} color={colors.Morado100} strokeWidth={2} style={{ marginRight: 8 }} />
+                            )}
+                            <CalendarHeart size={24} color={colors.Morado100} strokeWidth={2} style={{ marginRight: 10 }} />
                             <View style={{ flex: 1 }}>
                                 <Text style={{ fontFamily: fonts.Inter.SemiBold, fontSize: 17, color: colors.Griss50 }}>Datos del evento</Text>
                                 <Text style={{ fontFamily: fonts.Inter.Regular, fontSize: 13, color: colors.gris300, marginTop: 4 }} numberOfLines={2}>
@@ -380,13 +374,12 @@ const AddEvent = ({ route }: StackScreenProps<NavigationScreens, 'AddEvent'>): J
                             onPress={() => toggleAccordion('ubicacion')}
                             style={{ flexDirection: 'row', alignItems: 'center', padding: 14 }}
                         >
-                            <MaterialCommunityIcons
-                                name={accordion.ubicacion ? 'chevron-up' : 'chevron-down'}
-                                size={22}
-                                color={colors.Morado100}
-                                style={{ marginRight: 8 }}
-                            />
-                            <MaterialCommunityIcons name="map-marker-outline" size={24} color={colors.Morado100} style={{ marginRight: 10 }} />
+                            {accordion.ubicacion ? (
+                                <ChevronUp size={22} color={colors.Morado100} strokeWidth={2} style={{ marginRight: 8 }} />
+                            ) : (
+                                <ChevronDown size={22} color={colors.Morado100} strokeWidth={2} style={{ marginRight: 8 }} />
+                            )}
+                            <MapPin size={24} color={colors.Morado100} strokeWidth={2} style={{ marginRight: 10 }} />
                             <View style={{ flex: 1 }}>
                                 <Text style={{ fontFamily: fonts.Inter.SemiBold, fontSize: 17, color: colors.Griss50 }}>Ubicación</Text>
                                 <Text style={{ fontFamily: fonts.Inter.Regular, fontSize: 13, color: colors.gris300, marginTop: 4 }} numberOfLines={2}>
@@ -417,7 +410,7 @@ const AddEvent = ({ route }: StackScreenProps<NavigationScreens, 'AddEvent'>): J
                                 paddingVertical: 12,
                             }}
                         >
-                            <MaterialCommunityIcons name="map-search-outline" size={20} color={LABEL_ON_SOLID} />
+                            <MapPinned size={20} color={LABEL_ON_SOLID} strokeWidth={2} />
                             <Text style={{ fontFamily: fonts.Inter.SemiBold, fontSize: 15, color: LABEL_ON_SOLID, marginLeft: 8 }}>
                                 Ubicar en el mapa
                             </Text>
@@ -447,13 +440,12 @@ const AddEvent = ({ route }: StackScreenProps<NavigationScreens, 'AddEvent'>): J
                                 onPress={() => toggleAccordion('recurrente')}
                                 style={{ flexDirection: 'row', alignItems: 'center', flex: 1, marginRight: 8 }}
                             >
-                                <MaterialCommunityIcons
-                                    name={accordion.recurrente ? 'chevron-up' : 'chevron-down'}
-                                    size={22}
-                                    color={colors.Morado100}
-                                    style={{ marginRight: 8 }}
-                                />
-                                <MaterialCommunityIcons name="calendar-repeat" size={22} color={colors.Morado100} />
+                                {accordion.recurrente ? (
+                                    <ChevronUp size={22} color={colors.Morado100} strokeWidth={2} style={{ marginRight: 8 }} />
+                                ) : (
+                                    <ChevronDown size={22} color={colors.Morado100} strokeWidth={2} style={{ marginRight: 8 }} />
+                                )}
+                                <CalendarSync size={22} color={colors.Morado100} strokeWidth={2} />
                                 <View style={{ marginLeft: 8, flex: 1 }}>
                                     <Text style={{ fontFamily: fonts.Inter.SemiBold, fontSize: 16, color: colors.Griss50 }}>Evento recurrente</Text>
                                     <Text style={{ fontFamily: fonts.Inter.Regular, fontSize: 12, color: colors.gris300, marginTop: 2 }}>
@@ -502,30 +494,28 @@ const AddEvent = ({ route }: StackScreenProps<NavigationScreens, 'AddEvent'>): J
                                         <Text style={{ fontFamily: fonts.Inter.Medium, fontSize: 13, color: colors.gris300, marginTop: 12, marginBottom: 6 }}>
                                             Tiempo de recurrencia
                                         </Text>
-                                        <View style={[inputWrap, { marginTop: 0 }]}>
-                                            <RNPickerSelect {...pickerCommon} Icon={PickerChevron}
-                                                placeholder={{ label: 'Selecciona el tiempo', value: null }}
-                                                value={recTime}
-                                                onValueChange={(value) => setRecTime(value as number)}
-                                                items={[
-                                                    { label: 'nada', value: 0 },
-                                                    { label: '1 mes', value: 1 },
-                                                    { label: '2 meses', value: 2 },
-                                                    { label: '3 meses', value: 3 },
-                                                    { label: '4 meses', value: 4 },
-                                                    { label: '5 meses', value: 5 },
-                                                    { label: '6 meses', value: 6 },
-                                                    { label: '7 meses', value: 7 },
-                                                    { label: '8 meses', value: 8 },
-                                                    { label: '9 meses', value: 9 },
-                                                    { label: '10 meses', value: 10 },
-                                                    { label: '11 meses', value: 11 },
-                                                    { label: '12 meses', value: 12 },
-                                                    { label: '13 meses', value: 13 },
-                                                    { label: '14 meses', value: 14 },
-                                                ]}
-                                            />
-                                        </View>
+                                        <AppDropdown
+                                            placeholder="Selecciona el tiempo"
+                                            value={recTime}
+                                            onValueChange={(value) => setRecTime(Number(value))}
+                                            items={[
+                                                { label: 'nada', value: 0 },
+                                                { label: '1 mes', value: 1 },
+                                                { label: '2 meses', value: 2 },
+                                                { label: '3 meses', value: 3 },
+                                                { label: '4 meses', value: 4 },
+                                                { label: '5 meses', value: 5 },
+                                                { label: '6 meses', value: 6 },
+                                                { label: '7 meses', value: 7 },
+                                                { label: '8 meses', value: 8 },
+                                                { label: '9 meses', value: 9 },
+                                                { label: '10 meses', value: 10 },
+                                                { label: '11 meses', value: 11 },
+                                                { label: '12 meses', value: 12 },
+                                                { label: '13 meses', value: 13 },
+                                                { label: '14 meses', value: 14 },
+                                            ]}
+                                        />
                                         <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 14 }}>
                                             <Switch
                                                 trackColor={{ false: colors.gris400, true: `${colors.Morado600}99` }}
@@ -557,13 +547,12 @@ const AddEvent = ({ route }: StackScreenProps<NavigationScreens, 'AddEvent'>): J
                             onPress={() => toggleAccordion('fechas')}
                             style={{ flexDirection: 'row', alignItems: 'center', padding: 14 }}
                         >
-                            <MaterialCommunityIcons
-                                name={accordion.fechas ? 'chevron-up' : 'chevron-down'}
-                                size={22}
-                                color={colors.Morado100}
-                                style={{ marginRight: 8 }}
-                            />
-                            <MaterialCommunityIcons name="clock-outline" size={24} color={colors.Morado100} style={{ marginRight: 10 }} />
+                            {accordion.fechas ? (
+                                <ChevronUp size={22} color={colors.Morado100} strokeWidth={2} style={{ marginRight: 8 }} />
+                            ) : (
+                                <ChevronDown size={22} color={colors.Morado100} strokeWidth={2} style={{ marginRight: 8 }} />
+                            )}
+                            <Clock size={24} color={colors.Morado100} strokeWidth={2} style={{ marginRight: 10 }} />
                             <View style={{ flex: 1 }}>
                                 <Text style={{ fontFamily: fonts.Inter.SemiBold, fontSize: 17, color: colors.Griss50 }}>Fechas y avisos</Text>
                                 <Text style={{ fontFamily: fonts.Inter.Regular, fontSize: 13, color: colors.gris300, marginTop: 4 }} numberOfLines={2}>
@@ -579,54 +568,54 @@ const AddEvent = ({ route }: StackScreenProps<NavigationScreens, 'AddEvent'>): J
                         </View>
 
                         <Text style={{ fontFamily: fonts.Inter.Medium, fontSize: 13, color: colors.gris300, marginTop: 12 }}>Hora de entrega</Text>
-                        <View style={inputWrap}>
-                            <RNPickerSelect {...pickerCommon} Icon={PickerChevron}
-                                placeholder={{ label: 'Selecciona la hora', value: null }}
-                                onValueChange={(value) => setDeliveredDay({ ...deliveredDay, hour: value as string })}
-                                items={hourItems}
-                            />
-                        </View>
+                        <AppDropdown
+                            style={{ marginTop: 8 }}
+                            placeholder="Selecciona la hora"
+                            value={deliveredDay.hour}
+                            onValueChange={(value) => setDeliveredDay({ ...deliveredDay, hour: String(value) })}
+                            items={hourItems}
+                        />
 
                         <Text style={{ fontFamily: fonts.Inter.Medium, fontSize: 13, color: colors.gris300, marginTop: 12 }}>Aviso antes de entrega</Text>
-                        <View style={inputWrap}>
-                            <RNPickerSelect {...pickerCommon} Icon={PickerChevron}
-                                placeholder={{ label: 'Selecciona', value: null }}
-                                onValueChange={(value) => setNotificationSend(value as string)}
-                                items={notifyItems}
-                            />
-                        </View>
+                        <AppDropdown
+                            style={{ marginTop: 8 }}
+                            placeholder="Selecciona"
+                            value={notificationSend}
+                            onValueChange={(value) => setNotificationSend(String(value))}
+                            items={notifyItems}
+                        />
 
                         <Text style={{ fontFamily: fonts.Inter.Medium, fontSize: 13, color: colors.gris300, marginTop: 12 }}>Fecha de recolección</Text>
-                        <View style={inputWrap}>
-                            <RNPickerSelect {...pickerCommon} Icon={PickerChevron}
-                                placeholder={{ label: 'Selecciona', value: null }}
-                                onValueChange={(value) => setRecolectedDay({ ...recolectedDay, date: value as string })}
-                                items={[
-                                    { label: changeDate(0), value: changeDate(0) },
-                                    { label: changeDate(1), value: changeDate(1) },
-                                    { label: changeDate(2), value: changeDate(2) },
-                                    { label: changeDate(3), value: changeDate(3) },
-                                ]}
-                            />
-                        </View>
+                        <AppDropdown
+                            style={{ marginTop: 8 }}
+                            placeholder="Selecciona"
+                            value={recolectedDay.date}
+                            onValueChange={(value) => setRecolectedDay({ ...recolectedDay, date: String(value) })}
+                            items={[
+                                { label: changeDate(0), value: changeDate(0) },
+                                { label: changeDate(1), value: changeDate(1) },
+                                { label: changeDate(2), value: changeDate(2) },
+                                { label: changeDate(3), value: changeDate(3) },
+                            ]}
+                        />
 
                         <Text style={{ fontFamily: fonts.Inter.Medium, fontSize: 13, color: colors.gris300, marginTop: 12 }}>Hora de recolección</Text>
-                        <View style={inputWrap}>
-                            <RNPickerSelect {...pickerCommon} Icon={PickerChevron}
-                                placeholder={{ label: 'Selecciona la hora', value: null }}
-                                onValueChange={(value) => setRecolectedDay({ ...recolectedDay, hour: value as string })}
-                                items={hourItems}
-                            />
-                        </View>
+                        <AppDropdown
+                            style={{ marginTop: 8 }}
+                            placeholder="Selecciona la hora"
+                            value={recolectedDay.hour}
+                            onValueChange={(value) => setRecolectedDay({ ...recolectedDay, hour: String(value) })}
+                            items={hourItems}
+                        />
 
                         <Text style={{ fontFamily: fonts.Inter.Medium, fontSize: 13, color: colors.gris300, marginTop: 12 }}>Aviso antes de recolección</Text>
-                        <View style={inputWrap}>
-                            <RNPickerSelect {...pickerCommon} Icon={PickerChevron}
-                                placeholder={{ label: 'Selecciona', value: null }}
-                                onValueChange={(value) => setNotificationRecolection(value as string)}
-                                items={notifyItems}
-                            />
-                        </View>
+                        <AppDropdown
+                            style={{ marginTop: 8 }}
+                            placeholder="Selecciona"
+                            value={notificationRecolection}
+                            onValueChange={(value) => setNotificationRecolection(String(value))}
+                            items={notifyItems}
+                        />
                             </View>
                         ) : null}
                     </AppCard>
@@ -637,13 +626,12 @@ const AddEvent = ({ route }: StackScreenProps<NavigationScreens, 'AddEvent'>): J
                             onPress={() => toggleAccordion('cobro')}
                             style={{ flexDirection: 'row', alignItems: 'center', padding: 14 }}
                         >
-                            <MaterialCommunityIcons
-                                name={accordion.cobro ? 'chevron-up' : 'chevron-down'}
-                                size={22}
-                                color={colors.Morado100}
-                                style={{ marginRight: 8 }}
-                            />
-                            <MaterialCommunityIcons name="cash-multiple" size={24} color={colors.Morado100} style={{ marginRight: 10 }} />
+                            {accordion.cobro ? (
+                                <ChevronUp size={22} color={colors.Morado100} strokeWidth={2} style={{ marginRight: 8 }} />
+                            ) : (
+                                <ChevronDown size={22} color={colors.Morado100} strokeWidth={2} style={{ marginRight: 8 }} />
+                            )}
+                            <Banknote size={24} color={colors.Morado100} strokeWidth={2} style={{ marginRight: 10 }} />
                             <View style={{ flex: 1 }}>
                                 <Text style={{ fontFamily: fonts.Inter.SemiBold, fontSize: 17, color: colors.Griss50 }}>Cobro</Text>
                                 <Text style={{ fontFamily: fonts.Inter.Regular, fontSize: 13, color: colors.gris300, marginTop: 4 }} numberOfLines={1}>
@@ -744,13 +732,12 @@ const AddEvent = ({ route }: StackScreenProps<NavigationScreens, 'AddEvent'>): J
                                 onPress={() => toggleAccordion('material')}
                                 style={{ flexDirection: 'row', alignItems: 'center', padding: 14 }}
                             >
-                                <MaterialCommunityIcons
-                                    name={accordion.material ? 'chevron-up' : 'chevron-down'}
-                                    size={22}
-                                    color={colors.Morado100}
-                                    style={{ marginRight: 8 }}
-                                />
-                                <MaterialCommunityIcons name="package-variant-closed" size={24} color={colors.Morado100} style={{ marginRight: 10 }} />
+                                {accordion.material ? (
+                                    <ChevronUp size={22} color={colors.Morado100} strokeWidth={2} style={{ marginRight: 8 }} />
+                                ) : (
+                                    <ChevronDown size={22} color={colors.Morado100} strokeWidth={2} style={{ marginRight: 8 }} />
+                                )}
+                                <Package size={24} color={colors.Morado100} strokeWidth={2} style={{ marginRight: 10 }} />
                                 <View style={{ flex: 1 }}>
                                     <Text style={{ fontFamily: fonts.Inter.SemiBold, fontSize: 17, color: colors.Griss50 }}>Resumen de material</Text>
                                     <Text style={{ fontFamily: fonts.Inter.Regular, fontSize: 13, color: colors.gris300, marginTop: 4 }}>
@@ -803,7 +790,7 @@ const AddEvent = ({ route }: StackScreenProps<NavigationScreens, 'AddEvent'>): J
                                     marginTop: 4,
                                 }}
                             >
-                                <MaterialCommunityIcons name="plus-circle-outline" size={22} color={colors.primario300} />
+                                <CirclePlus size={22} color={colors.primario300} strokeWidth={2} />
                                 <Text style={{ fontFamily: fonts.Inter.SemiBold, fontSize: 16, color: colors.primario300, marginLeft: 8 }}>
                                     Agregar o quitar material
                                 </Text>
@@ -866,7 +853,7 @@ const AddEvent = ({ route }: StackScreenProps<NavigationScreens, 'AddEvent'>): J
                             backgroundColor: `${colors.red}18`,
                         }}
                     >
-                        <MaterialCommunityIcons name="close" size={24} color={colors.red} />
+                        <X size={24} color={colors.red} strokeWidth={2} />
                     </TouchableOpacity>
                 </View>
             </View>

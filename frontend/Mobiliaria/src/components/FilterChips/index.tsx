@@ -14,7 +14,8 @@ interface FilterChipsProps {
 }
 
 const FilterChips = ({ options, selected, onSelect }: FilterChipsProps): JSX.Element => {
-  const { colors, fonts } = useTheme()
+  const { colors, fonts, mode } = useTheme()
+  const activeText = mode === 'light' ? colors.Morado600 : colors.Morado100
   return (
     <View style={styles.row}>
       {options.map((option) => {
@@ -31,7 +32,7 @@ const FilterChips = ({ options, selected, onSelect }: FilterChipsProps): JSX.Ele
               },
             ]}
           >
-            <Text style={{ color: active ? colors.Morado100 : colors.gris300, fontFamily: fonts.Inter.Medium, fontSize: 12 }}>
+            <Text style={{ color: active ? activeText : colors.gris300, fontFamily: fonts.Inter.Medium, fontSize: 12 }}>
               {option.label}
             </Text>
           </TouchableOpacity>

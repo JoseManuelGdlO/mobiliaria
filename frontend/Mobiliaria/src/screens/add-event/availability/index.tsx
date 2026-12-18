@@ -26,7 +26,19 @@ import Toast from 'react-native-toast-message'
 import { toast } from '@utils/alertToast'
 import { IPackage } from '@interfaces/packages'
 import LottieView from 'lottie-react-native'
-import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons'
+import {
+    Box,
+    ChevronDown,
+    ChevronUp,
+    CirclePlus,
+    Gift,
+    Hash,
+    PackageOpen,
+    Search,
+    Warehouse,
+    X,
+    XCircle,
+} from 'lucide-react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 const ITEMS_PEER_PAGE = 20
@@ -145,7 +157,7 @@ const Availability = ({ route }: StackScreenProps<NavigationScreens, 'Available'
                                     justifyContent: 'center',
                                 }}
                             >
-                                <MaterialCommunityIcons name="cube-outline" size={26} color={colors.Morado100} />
+                                <Box size={26} color={colors.Morado100} strokeWidth={2} />
                             </View>
                             <View style={{ flex: 1, marginLeft: 12 }}>
                                 <Text
@@ -230,7 +242,7 @@ const Availability = ({ route }: StackScreenProps<NavigationScreens, 'Available'
         <View style={{ paddingHorizontal: layout.contentHorizontalPadding, paddingTop: 12, paddingBottom: 8 }}>
             <AppCard>
                 <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                    <MaterialCommunityIcons name="magnify" size={22} color={colors.gris300} style={{ marginRight: 10 }} />
+                    <Search size={22} color={colors.gris300} strokeWidth={2} style={{ marginRight: 10 }} />
                     <TextInput
                         style={{
                             flex: 1,
@@ -266,7 +278,7 @@ const Availability = ({ route }: StackScreenProps<NavigationScreens, 'Available'
                             }}
                             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                         >
-                            <MaterialCommunityIcons name="close-circle" size={22} color={colors.gris300} />
+                            <XCircle size={22} color={colors.gris300} strokeWidth={2} />
                         </TouchableOpacity>
                     ) : null}
                 </View>
@@ -293,12 +305,11 @@ const Availability = ({ route }: StackScreenProps<NavigationScreens, 'Available'
                             paddingVertical: 14,
                         }}
                     >
-                        <MaterialCommunityIcons
-                            name={packagesSectionOpen ? 'chevron-up' : 'chevron-down'}
-                            size={24}
-                            color={colors.Morado100}
-                            style={{ marginRight: 10 }}
-                        />
+                        {packagesSectionOpen ? (
+                            <ChevronUp size={24} color={colors.Morado100} strokeWidth={2} style={{ marginRight: 10 }} />
+                        ) : (
+                            <ChevronDown size={24} color={colors.Morado100} strokeWidth={2} style={{ marginRight: 10 }} />
+                        )}
                         <View
                             style={{
                                 width: 44,
@@ -311,7 +322,7 @@ const Availability = ({ route }: StackScreenProps<NavigationScreens, 'Available'
                                 justifyContent: 'center',
                             }}
                         >
-                            <MaterialCommunityIcons name="gift-outline" size={24} color={colors.Morado100} />
+                            <Gift size={24} color={colors.Morado100} strokeWidth={2} />
                         </View>
                         <View style={{ flex: 1, marginLeft: 12 }}>
                             <Text style={{ fontFamily: fonts.Inter.SemiBold, fontSize: 17, color: colors.Griss50 }}>Paquetes</Text>
@@ -347,12 +358,11 @@ const Availability = ({ route }: StackScreenProps<NavigationScreens, 'Available'
                                             onPress={() => setExpandedPackageId(packOpen ? null : pack.id)}
                                             style={{ flexDirection: 'row', alignItems: 'flex-start' }}
                                         >
-                                            <MaterialCommunityIcons
-                                                name={packOpen ? 'chevron-up' : 'chevron-down'}
-                                                size={20}
-                                                color={colors.Morado100}
-                                                style={{ marginRight: 6, marginTop: 10 }}
-                                            />
+                                            {packOpen ? (
+                                                <ChevronUp size={20} color={colors.Morado100} strokeWidth={2} style={{ marginRight: 6, marginTop: 10 }} />
+                                            ) : (
+                                                <ChevronDown size={20} color={colors.Morado100} strokeWidth={2} style={{ marginRight: 6, marginTop: 10 }} />
+                                            )}
                                             <View
                                                 style={{
                                                     width: 40,
@@ -363,7 +373,7 @@ const Availability = ({ route }: StackScreenProps<NavigationScreens, 'Available'
                                                     justifyContent: 'center',
                                                 }}
                                             >
-                                                <MaterialCommunityIcons name="package-variant" size={20} color={colors.Morado100} />
+                                                <PackageOpen size={20} color={colors.Morado100} strokeWidth={2} />
                                             </View>
                                             <View style={{ flex: 1, marginLeft: 10 }}>
                                                 <Text
@@ -430,7 +440,7 @@ const Availability = ({ route }: StackScreenProps<NavigationScreens, 'Available'
                                                             borderColor: `${colors.Griss50}14`,
                                                         }}
                                                     >
-                                                        <MaterialCommunityIcons name="cube-outline" size={20} color={colors.Morado100} style={{ marginRight: 10 }} />
+                                                        <Box size={20} color={colors.Morado100} strokeWidth={2} style={{ marginRight: 10 }} />
                                                         <View style={{ flex: 1 }}>
                                                             <Text style={{ fontFamily: fonts.Inter.SemiBold, fontSize: 14, color: colors.Griss50 }} numberOfLines={2}>
                                                                 {prod.nombre_mob}
@@ -457,7 +467,7 @@ const Availability = ({ route }: StackScreenProps<NavigationScreens, 'Available'
                                                         paddingVertical: 12,
                                                     }}
                                                 >
-                                                    <MaterialCommunityIcons name="plus-circle-outline" size={20} color={LABEL_ON_SOLID} />
+                                                    <CirclePlus size={20} color={LABEL_ON_SOLID} strokeWidth={2} />
                                                     <Text
                                                         style={{
                                                             fontFamily: fonts.Inter.SemiBold,
@@ -485,7 +495,7 @@ const Availability = ({ route }: StackScreenProps<NavigationScreens, 'Available'
             {searchBar}
             {packagesSection}
             <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: layout.contentHorizontalPadding + 4, marginTop: 4, marginBottom: 8 }}>
-                <MaterialCommunityIcons name="warehouse" size={22} color={colors.Morado100} />
+                <Warehouse size={22} color={colors.Morado100} strokeWidth={2} />
                 <Text style={{ fontFamily: fonts.Inter.SemiBold, fontSize: 18, color: colors.Griss50, marginLeft: 8 }}>Productos</Text>
             </View>
         </View>
@@ -578,7 +588,7 @@ const Availability = ({ route }: StackScreenProps<NavigationScreens, 'Available'
                                         hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
                                         style={{ marginLeft: 4 }}
                                     >
-                                        <MaterialCommunityIcons name="close-circle" size={20} color={LABEL_ON_SOLID} />
+                                        <XCircle size={20} color={LABEL_ON_SOLID} strokeWidth={2} />
                                     </TouchableOpacity>
                                 </View>
                             ))}
@@ -630,7 +640,7 @@ const Availability = ({ route }: StackScreenProps<NavigationScreens, 'Available'
                                         hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
                                         style={{ marginLeft: 4 }}
                                     >
-                                        <MaterialCommunityIcons name="close-circle" size={20} color={LABEL_ON_SOLID} />
+                                        <XCircle size={20} color={LABEL_ON_SOLID} strokeWidth={2} />
                                     </TouchableOpacity>
                                 </View>
                             ))}
@@ -680,7 +690,7 @@ const Availability = ({ route }: StackScreenProps<NavigationScreens, 'Available'
                             backgroundColor: `${colors.red}18`,
                         }}
                     >
-                        <MaterialCommunityIcons name="close" size={24} color={colors.red} />
+                        <X size={24} color={colors.red} strokeWidth={2} />
                     </TouchableOpacity>
                 </View>
             </View>
@@ -691,7 +701,7 @@ const Availability = ({ route }: StackScreenProps<NavigationScreens, 'Available'
             <AppModal visible={modalVisible} onRequestClose={() => setModalVisible(false)} keyboardAvoiding maxHeight={layout.modalMaxHeight}>
                 <View style={{ paddingHorizontal: 20, paddingTop: 20, paddingBottom: 8 }}>
                     <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 8 }}>
-                        <MaterialCommunityIcons name="numeric" size={26} color={colors.Morado100} />
+                        <Hash size={26} color={colors.Morado100} strokeWidth={2} />
                         <Text style={{ fontFamily: fonts.Inter.SemiBold, fontSize: 20, color: colors.Griss50, marginLeft: 10 }}>Cantidad</Text>
                     </View>
                     <Text style={{ fontFamily: fonts.Inter.Regular, fontSize: 14, color: colors.gris300, lineHeight: 20 }}>

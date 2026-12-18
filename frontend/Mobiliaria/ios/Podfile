@@ -86,6 +86,17 @@ target 'Mobiliaria' do
       :mac_catalyst_enabled => false
     )
 
+    # Xcode 27 rechaza deployment targets menores a 15.0. react_native_post_install
+    # vuelve a dejar algunos pods de RN 0.72 en 12.4, así que se fuerza al final.
+    installer.pods_project.build_configurations.each do |config|
+      config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0'
+    end
+    installer.pods_project.targets.each do |target|
+      target.build_configurations.each do |config|
+        config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0'
+      end
+    end
+
     # Fix para Xcode/iOS SDK recientes con RN 0.72 + RCT-Folly:
     # evita el choque de typedef clockid_t vs enum clockid_t.
     time_header = File.join(__dir__, 'Pods', 'RCT-Folly', 'folly', 'portability', 'Time.h')

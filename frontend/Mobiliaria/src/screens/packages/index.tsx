@@ -16,11 +16,13 @@ import { IPackage } from "@interfaces/packages";
 import ConfirmDialog from "@components/ConfirmDialog";
 import { IInventary } from "@interfaces/inventary";
 import Toast from "react-native-toast-message";
-import MaterialCommunityIcons from "react-native-vector-icons/MaterialCommunityIcons";
+import { CircleCheck, Gift, Package, XCircle } from "lucide-react-native";
 import AppCard from "@components/AppCard";
 import AppModal from "@components/AppModal";
 import PrimaryButton from "@components/PrimaryButton";
 import EmptyState from "@components/EmptyState";
+import ModalCloseButton from "@components/ModalCloseButton";
+import FloatingAddButton from "@components/FloatingAddButton";
 const Packages = (): JSX.Element => {
   const [packages, setPackages] = React.useState<IPackage[]>([]);
   const [invantary, setInventary] = React.useState<IInventary[]>([]);
@@ -86,11 +88,7 @@ const Packages = (): JSX.Element => {
                 justifyContent: "center",
               }}
             >
-              <MaterialCommunityIcons
-                name="gift-outline"
-                size={30}
-                color={colors.Morado100}
-              />
+              <Gift size={30} color={colors.Morado100} strokeWidth={2} />
             </View>
             <View style={{ paddingLeft: 12, flex: 1 }}>
               <Text style={{ fontFamily: fonts.Inter.SemiBold, fontSize: 16, color: colors.Griss50 }}>
@@ -163,11 +161,7 @@ const Packages = (): JSX.Element => {
               justifyContent: "center",
             }}
           >
-            <MaterialCommunityIcons
-              name="package-variant-closed"
-              size={44}
-              color={colors.Morado100}
-            />
+            <Package size={44} color={colors.Morado100} strokeWidth={1.75} />
           </View>
           <View style={{ flex: 1, marginLeft: 14 }}>
             <Text
@@ -191,26 +185,6 @@ const Packages = (): JSX.Element => {
             </Text>
           </View>
         </View>
-        <TouchableOpacity
-          onPress={() => setOpen(true)}
-          style={{
-            backgroundColor: colors.Morado600,
-            borderRadius: 12,
-            paddingVertical: 12,
-            paddingHorizontal: 14,
-            justifyContent: "center",
-          }}
-        >
-          <Text
-            style={{
-              fontFamily: fonts.Inter.SemiBold,
-              fontSize: 13,
-              color: colors.white,
-            }}
-          >
-            Agregar
-          </Text>
-        </TouchableOpacity>
       </View>
       <FlatList
         data={packages}
@@ -218,10 +192,10 @@ const Packages = (): JSX.Element => {
         key={layout.isTablet ? 'packages-tablet' : 'packages-phone'}
         renderItem={renderItem}
         keyExtractor={keyExtractor}
-        contentContainerStyle={{ paddingBottom: 32 }}
+        contentContainerStyle={{ paddingBottom: 180 }}
         ListEmptyComponent={
           !loading ? (
-            <EmptyState title="Aún no has creado ningún paquete." subtitle="Usa el botón superior para agregar uno." />
+            <EmptyState title="Aún no has creado ningún paquete." subtitle="Usa el botón + para agregar uno." />
           ) : null
         }
       />
@@ -248,7 +222,8 @@ const Packages = (): JSX.Element => {
         maxHeight={layout.modalMaxHeight}
       >
             <View>
-              <View style={{ paddingHorizontal: 18, paddingTop: 18, paddingBottom: 8 }}>
+              <View style={{ paddingHorizontal: 18, paddingTop: 16, paddingBottom: 8, flexDirection: 'row', alignItems: 'flex-start' }}>
+                <View style={{ flex: 1, paddingRight: 12 }}>
                 <Text style={{ fontFamily: fonts.Inter.SemiBold, fontSize: 22, color: colors.Griss50, letterSpacing: 0.2 }}>
                   Nuevo paquete
                 </Text>
@@ -268,12 +243,15 @@ const Packages = (): JSX.Element => {
                     Completa los datos
                   </Text>
                 </View>
+                </View>
+                <ModalCloseButton onPress={() => setOpen(false)} />
               </View>
             <ScrollView
-              style={{ paddingHorizontal: 18 }}
+              style={{ paddingHorizontal: 18, maxHeight: layout.modalMaxHeight - 220 }}
               contentContainerStyle={{ paddingBottom: 12 }}
               showsVerticalScrollIndicator={false}
               keyboardShouldPersistTaps="handled"
+              keyboardDismissMode="none"
             >
               <Text style={{ fontFamily: fonts.Inter.Medium, fontSize: 13, color: colors.gris300, marginTop: 8 }}>
                 Nombre del paquete
@@ -403,11 +381,7 @@ const Packages = (): JSX.Element => {
                       >
                         {item.nombre_mob.substring(0, 10)}… {item.cantidad}
                       </Text>
-                      <MaterialCommunityIcons
-                        name="close-circle-outline"
-                        size={22}
-                        color={colors.gris300}
-                      />
+                      <XCircle size={22} color={colors.gris300} strokeWidth={2} />
                     </TouchableOpacity>
                   );
                 }}
@@ -525,11 +499,7 @@ const Packages = (): JSX.Element => {
                             }
                           }}
                         >
-                          <MaterialCommunityIcons
-                            name="check-circle"
-                            size={28}
-                            color={colors.Morado100}
-                          />
+                          <CircleCheck size={28} color={colors.Morado100} strokeWidth={2} />
                         </TouchableOpacity>
                       </View>
                     </View>
@@ -596,25 +566,10 @@ const Packages = (): JSX.Element => {
                 }}
                 title="Guardar paquete"
               />
-              <PrimaryButton
-                containerStyle={{
-                  width: "100%",
-                  paddingVertical: 14,
-                  borderRadius: 14,
-                  minHeight: 50,
-                  borderWidth: 1.5,
-                  borderColor: `${colors.Morado100}66`,
-                  backgroundColor: "transparent",
-                }}
-                textStyle={{ fontSize: 15, fontFamily: fonts.Inter.SemiBold, color: colors.Griss50 }}
-                backgroundButton="transparent"
-                onPress={() => setOpen(false)}
-                title="Cancelar"
-              />
             </View>
             </View>
       </AppModal>
-      
+      <FloatingAddButton accessibilityLabel="Agregar paquete" onPress={() => setOpen(true)} />
       <Toast />
     </View>
   );
