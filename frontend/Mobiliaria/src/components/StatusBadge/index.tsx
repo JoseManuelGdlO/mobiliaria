@@ -15,7 +15,7 @@ const statusLabel = {
 const StatusBadge = ({ status }: StatusBadgeProps): JSX.Element => {
   const { colors, fonts, mode } = useTheme()
   const paidText = mode === 'light' ? colors.success500 : colors.exito400
-  const pendingText = mode === 'light' ? colors.error400 : colors.red
+  const pendingText = mode === 'light' ? colors.error400 : '#FF9AA0'
   const partialText = mode === 'light' ? colors.Morado600 : colors.Morado100
 
   const styleByStatus = {

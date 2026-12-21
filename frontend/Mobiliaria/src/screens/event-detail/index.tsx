@@ -25,31 +25,27 @@ import * as paymentService from "../../services/payments";
 import ConfirmDialog, { ConfirmDialogTone } from "@components/ConfirmDialog";
 import { useNavigation } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import PrimaryButton from "@components/PrimaryButton";
+import ModalActions, { ModalButton } from "@components/ModalActions";
 import {
   Archive,
   Banknote,
   BanknoteX,
   Box,
-  CalendarHeart,
-  ChartLine,
+  Check,
   CircleCheck,
   CirclePlus,
-  Clock,
-  ExternalLink,
   FileText,
   Plus,
   History,
-  MapPin,
   MapPinned,
   PackageCheck,
   PackageOpen,
   Pencil,
-  Phone,
   Trash2,
   Truck,
   UserPen,
   Warehouse,
+  X,
 } from "lucide-react-native";
 import SelectStreetMap from "@components/select-street-map";
 import HistoryEvent from "@components/history";
@@ -57,6 +53,37 @@ import AppCard from "@components/AppCard";
 
 /** Texto/icono sobre Morado, rojo, etc.; el token `colors.white` en modo oscuro del tema es #000. */
 const LABEL_ON_SOLID = "#FFFFFF";
+
+const formatMoney = (value: unknown) => `$${Number(value ?? 0).toFixed(2)}`;
+
+const MONTHS_SHORT = [
+  "ene",
+  "feb",
+  "mar",
+  "abr",
+  "may",
+  "jun",
+  "jul",
+  "ago",
+  "sep",
+  "oct",
+  "nov",
+  "dic",
+];
+
+const formatEventWhen = (fecha?: string, hora?: string) => {
+  const day = String(fecha ?? "").split("T")[0];
+  const [year, month, date] = day.split("-");
+  const monthLabel = MONTHS_SHORT[Number(month) - 1];
+  const time = String(hora ?? "").slice(0, 5);
+  if (!year || !monthLabel || !date) {
+    return [day, time].filter(Boolean).join(" · ");
+  }
+  return `${Number(date)} ${monthLabel} ${year} · ${time}`;
+};
+
+const cleanAddress = (value?: string) =>
+  String(value ?? "").replace(/^la dirección es\s+/i, "");
 
 const EventDetail = ({
   route,
@@ -68,6 +95,8 @@ const EventDetail = ({
   const [loading, setLoading] = useState<boolean>(true);
   const [abono, setAbono] = useState<string>("");
   const [flete, setFlete] = useState<string>("");
+  const [editingDiscount, setEditingDiscount] = useState<boolean>(false);
+  const [discountText, setDiscountText] = useState<string>("");
   const [obs, setObs] = useState<string>("");
   const [openAlert, setOpenAlert] = useState<number>(0);
   const [openEdit, setOpenEdit] = useState<boolean>(false);
@@ -106,6 +135,43 @@ const EventDetail = ({
       console.log(error);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const saveDiscount = async () => {
+    const value = Number(String(discountText).replace(",", "."));
+    if (!Number.isFinite(value) || value < 0 || value > 100) {
+      Toast.show({
+        type: "error",
+        text1: "Descuento inválido",
+        text2: "Escribe un porcentaje entre 0 y 100",
+        visibilityTime: 1500,
+        autoHide: true,
+      });
+      return;
+    }
+    setLoading(true);
+    try {
+      await paymentService.updateDiscount(value, event?.event?.id_evento);
+      Toast.show({
+        type: "success",
+        text1: "Hecho",
+        text2: "Se actualizó el descuento",
+        visibilityTime: 1000,
+        autoHide: true,
+      });
+      setEditingDiscount(false);
+      getDetails();
+    } catch (error) {
+      console.log(error);
+      setLoading(false);
+      Toast.show({
+        type: "error",
+        text1: "Error",
+        text2: "No se pudo actualizar el descuento",
+        visibilityTime: 1500,
+        autoHide: true,
+      });
     }
   };
 
@@ -321,6 +387,7 @@ const EventDetail = ({
           ? "¿Marcar este evento como entregado? Luego podrás registrar la recolección."
           : "¿Marcar este evento como recolectado?",
         confirmLabel: pendingDelivery ? "Sí, entregar" : "Sí, recolectar",
+        cancelLabel: "Ahora no",
         tone: "default" as ConfirmDialogTone,
       };
     }
@@ -329,7 +396,8 @@ const EventDetail = ({
         headline: "Eliminar evento",
         title:
           "Se eliminará el evento y la información asociada en la app. Esta acción no se puede deshacer.",
-        confirmLabel: "Eliminar",
+        confirmLabel: "Sí, eliminar",
+        cancelLabel: "Conservar evento",
         tone: "danger" as ConfirmDialogTone,
       };
     }
@@ -338,14 +406,16 @@ const EventDetail = ({
         headline: "Quitar material",
         title:
           "Este artículo dejará de aparecer en el evento. ¿Deseas continuar?",
-        confirmLabel: "Quitar",
+        confirmLabel: "Sí, quitar",
+        cancelLabel: "Conservar",
         tone: "danger" as ConfirmDialogTone,
       };
     }
     return {
       headline: "Confirmar",
       title: "¿Deseas continuar?",
-      confirmLabel: "Continuar",
+      confirmLabel: "Sí, continuar",
+      cancelLabel: "No, volver",
       tone: "default" as ConfirmDialogTone,
     };
   }, [openAlert, event?.event?.entregado]);
@@ -420,19 +490,7 @@ const EventDetail = ({
           >
             <AppCard>
               <View style={{ flexDirection: "row", alignItems: "flex-start" }}>
-                <View
-                  style={{
-                    width: 52,
-                    height: 52,
-                    borderRadius: 16,
-                    backgroundColor: `${colors.Morado600}18`,
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <CalendarHeart size={26} color={accent} strokeWidth={2} />
-                </View>
-                <View style={{ flex: 1, paddingLeft: 12, paddingTop: 2 }}>
+                <View style={{ flex: 1, paddingRight: 8 }}>
                   <Text
                     style={{
                       fontFamily: fonts.Inter.SemiBold,
@@ -444,81 +502,75 @@ const EventDetail = ({
                   >
                     {event?.event?.nombre_titular_evento}
                   </Text>
-                  <Text
-                    style={{
-                      fontFamily: fonts.Inter.Regular,
-                      fontSize: 14,
-                      color: colors.gris300,
-                      marginTop: 8,
-                    }}
-                  >
-                    {event?.event?.nombre_evento}
-                  </Text>
                   <View
                     style={{
                       flexDirection: "row",
                       alignItems: "center",
-                      marginTop: 8,
+                      flexWrap: "wrap",
+                      marginTop: 4,
                     }}
                   >
-                    <Phone size={18} color={colors.gris300} strokeWidth={2} />
-                    <Text
-                      style={{
-                        fontFamily: fonts.Inter.Regular,
-                        fontSize: 14,
-                        color: colors.gris300,
-                        marginLeft: 6,
-                      }}
-                    >
-                      {event?.event?.telefono_titular_evento}
-                    </Text>
-                  </View>
-                  {Boolean(event?.event?.repartidor_nombre) && (
-                    <View
-                      style={{
-                        flexDirection: "row",
-                        alignItems: "center",
-                        marginTop: 8,
-                      }}
-                    >
-                      <Truck size={18} color={colors.gris300} strokeWidth={2} />
+                    {Boolean(event?.event?.nombre_evento) && (
                       <Text
                         style={{
                           fontFamily: fonts.Inter.Regular,
-                          fontSize: 14,
+                          fontSize: 13,
                           color: colors.gris300,
-                          marginLeft: 6,
                         }}
                       >
-                        Repartidor: {event?.event?.repartidor_nombre}
+                        {event?.event?.nombre_evento}
                       </Text>
-                    </View>
-                  )}
-                  <TouchableOpacity
-                    onPress={() => setOpenEdit(true)}
-                    style={{
-                      backgroundColor: colors.Morado600,
-                      borderRadius: 12,
-                      justifyContent: "center",
-                      paddingVertical: 10,
-                      marginTop: 12,
-                      flexDirection: "row",
-                      alignItems: "center",
-                    }}
-                  >
-                    <Pencil size={18} color={LABEL_ON_SOLID} strokeWidth={2} />
+                    )}
+                    {Boolean(event?.event?.telefono_titular_evento) && (
+                      <TouchableOpacity
+                        onPress={() =>
+                          Linking.openURL(
+                            `tel:${event?.event?.telefono_titular_evento}`,
+                          )
+                        }
+                      >
+                        <Text
+                          style={{
+                            fontFamily: fonts.Inter.Regular,
+                            fontSize: 13,
+                            color: colors.gris300,
+                          }}
+                        >
+                          {event?.event?.nombre_evento ? " · " : ""}
+                          {event?.event?.telefono_titular_evento}
+                        </Text>
+                      </TouchableOpacity>
+                    )}
+                  </View>
+                  {Boolean(event?.event?.repartidor_nombre) && (
                     <Text
                       style={{
-                        fontFamily: fonts.Inter.SemiBold,
-                        fontSize: 15,
-                        color: LABEL_ON_SOLID,
-                        marginLeft: 8,
+                        fontFamily: fonts.Inter.Regular,
+                        fontSize: 13,
+                        color: colors.gris300,
+                        marginTop: 4,
                       }}
                     >
-                      Editar evento
+                      Repartidor: {event?.event?.repartidor_nombre}
                     </Text>
-                  </TouchableOpacity>
+                  )}
                 </View>
+                <TouchableOpacity
+                  onPress={() => setOpenEdit(true)}
+                  accessibilityLabel="Editar evento"
+                  hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                  style={{
+                    width: 36,
+                    height: 36,
+                    borderRadius: 12,
+                    alignItems: "center",
+                    justifyContent: "center",
+                    backgroundColor: `${colors.Morado600}14`,
+                    marginRight: 8,
+                  }}
+                >
+                  <Pencil size={16} color={accent} strokeWidth={2.25} />
+                </TouchableOpacity>
                 <TouchableOpacity
                   onPress={() => setOpenAlert(2)}
                   accessibilityLabel="Eliminar evento"
@@ -530,7 +582,6 @@ const EventDetail = ({
                     alignItems: "center",
                     justifyContent: "center",
                     backgroundColor: `${colors.red}14`,
-                    marginLeft: 8,
                   }}
                 >
                   <Trash2 size={18} color={colors.red} strokeWidth={2.25} />
@@ -544,69 +595,53 @@ const EventDetail = ({
                   borderTopColor: `${colors.Griss50}18`,
                 }}
               >
-                <View
-                  style={{ flexDirection: "row", alignItems: "flex-start" }}
+                <Text
+                  style={{
+                    color: colors.Griss50,
+                    fontFamily: fonts.Inter.Medium,
+                    fontSize: 15,
+                    lineHeight: 22,
+                  }}
                 >
-                  <MapPin
-                    size={18}
-                    color={colors.gris300}
-                    strokeWidth={2}
-                    style={{ marginRight: 8, marginTop: 2 }}
-                  />
-                  <Text
-                    style={{
-                      color: colors.Griss50,
-                      fontFamily: fonts.Inter.Medium,
-                      fontSize: 15,
-                      lineHeight: 22,
-                      flex: 1,
-                    }}
-                  >
-                    {event?.event?.direccion_evento}
-                  </Text>
-                </View>
-                {event?.event?.url && (
-                  <TouchableOpacity
-                    onPress={() => Linking.openURL(event?.event?.url ?? "")}
-                    style={{
-                      flexDirection: "row",
-                      alignItems: "center",
-                      marginTop: 10,
-                    }}
-                  >
-                    <ExternalLink size={18} color={accent} strokeWidth={2} />
-                    <Text
-                      style={{
-                        color: accent,
-                        fontFamily: fonts.Inter.SemiBold,
-                        fontSize: 14,
-                        marginLeft: 6,
-                      }}
-                      numberOfLines={2}
-                    >
-                      Ver en mapa
-                    </Text>
-                  </TouchableOpacity>
-                )}
+                  {cleanAddress(event?.event?.direccion_evento)}
+                </Text>
                 <View
                   style={{
                     flexDirection: "row",
                     alignItems: "center",
-                    marginTop: 12,
+                    justifyContent: "space-between",
+                    marginTop: 8,
                   }}
                 >
-                  <Clock size={20} color={colors.gris300} strokeWidth={2} />
                   <Text
                     style={{
                       fontFamily: fonts.Inter.Regular,
-                      fontSize: 14,
+                      fontSize: 13,
                       color: colors.gris300,
-                      marginLeft: 8,
+                      flex: 1,
+                      paddingRight: 8,
                     }}
                   >
-                    {event?.event?.fecha_envio_evento.split("T")[0]} ·{" "}
-                    {event?.event?.hora_envio_evento}
+                    {formatEventWhen(
+                      event?.event?.fecha_envio_evento,
+                      event?.event?.hora_envio_evento,
+                    )}
                   </Text>
+                  {event?.event?.url ? (
+                    <TouchableOpacity
+                      onPress={() => Linking.openURL(event?.event?.url ?? "")}
+                    >
+                      <Text
+                        style={{
+                          color: accent,
+                          fontFamily: fonts.Inter.Medium,
+                          fontSize: 13,
+                        }}
+                      >
+                        Ver en mapa
+                      </Text>
+                    </TouchableOpacity>
+                  ) : null}
                 </View>
               </View>
               <View
@@ -760,14 +795,14 @@ const EventDetail = ({
                   }}
                 >
                   {seeHistory ? (
-                    <History size={24} color={accent} strokeWidth={2} />
+                    <History size={18} color={accent} strokeWidth={2} />
                   ) : (
-                    <FileText size={24} color={accent} strokeWidth={2} />
+                    <FileText size={18} color={accent} strokeWidth={2} />
                   )}
                   <Text
                     style={{
                       fontFamily: fonts.Inter.SemiBold,
-                      fontSize: 18,
+                      fontSize: 15,
                       color: colors.Griss50,
                       marginLeft: 8,
                     }}
@@ -910,118 +945,299 @@ const EventDetail = ({
                     Seguimiento al pago
                   </Text>
                 </View>
-                <View
-                  style={{
-                    flexDirection: layout.isTablet ? "row" : "column",
-                    justifyContent: "space-between",
-                    width: "100%",
-                  }}
-                >
-                  <View style={{ flex: 1, paddingRight: 8 }}>
+                <View style={{ width: "100%" }}>
+                  <View style={{ flex: 1 }}>
                     <Text
                       style={{
-                        fontFamily: fonts.Inter.SemiBold,
+                        fontFamily: fonts.Inter.Medium,
                         fontSize: 13,
                         color: colors.gris300,
-                        lineHeight: 20,
+                      }}
+                    >
+                      IVA {event?.event?.iva === 1 ? "incluido" : "no incluido"}
+                    </Text>
+                    <View
+                      style={{
+                        marginTop: 12,
+                        marginBottom: 2,
+                        paddingVertical: 10,
+                        paddingHorizontal: 12,
+                        borderRadius: 12,
+                        backgroundColor: `${accent}12`,
+                        flexDirection: "row",
+                        alignItems: "center",
                       }}
                     >
                       <Text
                         style={{
+                          flex: 1,
                           fontFamily: fonts.Inter.Medium,
-                          color: accent,
+                          fontSize: 13,
+                          color: colors.gris300,
                         }}
                       >
-                        IVA:{" "}
+                        Descuento
                       </Text>
-                      {event?.event?.iva === 1 ? "Sí" : "No"}
-                      <Text
+                      {editingDiscount ? (
+                        <>
+                          <TextInput
+                            value={discountText}
+                            onChangeText={setDiscountText}
+                            keyboardType="decimal-pad"
+                            placeholder="0"
+                            placeholderTextColor={colors.gris300}
+                            autoFocus
+                            selectTextOnFocus
+                            style={{
+                              minWidth: 52,
+                              paddingVertical: 2,
+                              paddingHorizontal: 4,
+                              fontFamily: fonts.Inter.SemiBold,
+                              fontSize: 22,
+                              color: colors.Griss50,
+                              textAlign: "right",
+                              borderBottomWidth: 1,
+                              borderBottomColor: `${accent}55`,
+                            }}
+                          />
+                          <Text
+                            style={{
+                              fontFamily: fonts.Inter.SemiBold,
+                              fontSize: 18,
+                              color: colors.Griss50,
+                              marginLeft: 2,
+                              marginRight: 8,
+                            }}
+                          >
+                            %
+                          </Text>
+                          <TouchableOpacity
+                            onPress={() => setEditingDiscount(false)}
+                            accessibilityLabel="Cancelar edición de descuento"
+                            style={{
+                              width: 36,
+                              height: 36,
+                              borderRadius: 12,
+                              alignItems: "center",
+                              justifyContent: "center",
+                              backgroundColor: `${colors.Griss50}10`,
+                              marginRight: 6,
+                            }}
+                          >
+                            <X size={18} color={colors.Griss50} strokeWidth={2.25} />
+                          </TouchableOpacity>
+                          <TouchableOpacity
+                            onPress={saveDiscount}
+                            accessibilityLabel="Guardar descuento"
+                            style={{
+                              width: 36,
+                              height: 36,
+                              borderRadius: 12,
+                              alignItems: "center",
+                              justifyContent: "center",
+                              backgroundColor: colors.Morado600,
+                            }}
+                          >
+                            <Check size={18} color={LABEL_ON_SOLID} strokeWidth={2.5} />
+                          </TouchableOpacity>
+                        </>
+                      ) : (
+                        <>
+                          <Text
+                            style={{
+                              fontFamily: fonts.Inter.SemiBold,
+                              fontSize: 22,
+                              color: colors.Griss50,
+                              marginRight: 10,
+                            }}
+                          >
+                            {event?.event?.descuento ?? 0}%
+                          </Text>
+                          <TouchableOpacity
+                            onPress={() => {
+                              setDiscountText(String(event?.event?.descuento ?? 0));
+                              setEditingDiscount(true);
+                            }}
+                            accessibilityLabel="Editar descuento"
+                            style={{
+                              width: 36,
+                              height: 36,
+                              borderRadius: 12,
+                              alignItems: "center",
+                              justifyContent: "center",
+                              backgroundColor: colors.Morado600,
+                            }}
+                          >
+                            <Pencil size={16} color={LABEL_ON_SOLID} strokeWidth={2.25} />
+                          </TouchableOpacity>
+                        </>
+                      )}
+                    </View>
+                    <View
+                      style={{
+                        marginTop: 14,
+                        paddingTop: 4,
+                      }}
+                    >
+                      <View
                         style={{
-                          fontFamily: fonts.Inter.Medium,
-                          color: accent,
+                          flexDirection: "row",
+                          justifyContent: "space-between",
+                          alignItems: "baseline",
+                          paddingVertical: 8,
                         }}
                       >
-                        {" "}
-                        · Descuento:{" "}
-                      </Text>
-                      {event?.event?.descuento}
-                      <Text
+                        <Text
+                          style={{
+                            fontFamily: fonts.Inter.Regular,
+                            fontSize: 14,
+                            color: colors.gris300,
+                          }}
+                        >
+                          Costo del evento
+                        </Text>
+                        <Text
+                          style={{
+                            fontFamily: fonts.Inter.SemiBold,
+                            fontSize: 16,
+                            color: colors.Griss50,
+                          }}
+                        >
+                          {formatMoney(
+                            event?.payments[event?.payments.length - 1]
+                              ?.costo_total,
+                          )}
+                        </Text>
+                      </View>
+                      <View
                         style={{
-                          fontFamily: fonts.Inter.Medium,
-                          color: accent,
+                          flexDirection: "row",
+                          justifyContent: "space-between",
+                          alignItems: "baseline",
+                          paddingVertical: 8,
                         }}
                       >
-                        {" "}
-                        · Flete:{" "}
-                      </Text>
-                      {event?.event?.flete}
-                    </Text>
-                    <Text
-                      style={{
-                        fontFamily: fonts.Inter.Regular,
-                        fontSize: 13,
-                        color: colors.Griss50,
-                        marginTop: 10,
-                      }}
-                    >
-                      Costo del evento:{" "}
-                      {event?.payments[
-                        event?.payments.length - 1
-                      ]?.costo_total.toFixed(2)}
-                    </Text>
-                    <Text
-                      style={{
-                        fontFamily: fonts.Inter.Regular,
-                        fontSize: 13,
-                        color: colors.Griss50,
-                        marginTop: 4,
-                      }}
-                    >
-                      Anticipo:{" "}
-                      {event?.payments[event?.payments.length - 1]?.anticipo}
-                    </Text>
-                    <Text
-                      style={{
-                        fontFamily: fonts.Inter.Regular,
-                        fontSize: 13,
-                        color: colors.Griss50,
-                        marginTop: 4,
-                      }}
-                    >
-                      Saldo al corte:{" "}
-                      {event?.payments[
-                        event?.payments.length - 1
-                      ]?.saldo.toFixed(2)}
-                    </Text>
+                        <Text
+                          style={{
+                            fontFamily: fonts.Inter.Regular,
+                            fontSize: 14,
+                            color: colors.gris300,
+                          }}
+                        >
+                          Anticipo
+                        </Text>
+                        <Text
+                          style={{
+                            fontFamily: fonts.Inter.SemiBold,
+                            fontSize: 16,
+                            color: colors.Griss50,
+                          }}
+                        >
+                          {formatMoney(
+                            event?.payments[event?.payments.length - 1]
+                              ?.anticipo,
+                          )}
+                        </Text>
+                      </View>
+                      <View
+                        style={{
+                          marginTop: 4,
+                          paddingTop: 12,
+                          borderTopWidth: StyleSheet.hairlineWidth,
+                          borderTopColor: `${colors.Griss50}22`,
+                          flexDirection: "row",
+                          justifyContent: "space-between",
+                          alignItems: "flex-end",
+                        }}
+                      >
+                        <Text
+                          style={{
+                            fontFamily: fonts.Inter.Medium,
+                            fontSize: 14,
+                            color: colors.Griss50,
+                            paddingBottom: 4,
+                          }}
+                        >
+                          Saldo al corte
+                        </Text>
+                        <Text
+                          style={{
+                            fontFamily: fonts.Inter.SemiBold,
+                            fontSize: 28,
+                            lineHeight: 32,
+                            color: colors.Griss50,
+                          }}
+                        >
+                          {formatMoney(
+                            event?.payments[event?.payments.length - 1]?.saldo,
+                          )}
+                        </Text>
+                      </View>
+                    </View>
                     <Text
                       style={{
                         fontFamily: fonts.Inter.SemiBold,
-                        marginTop: 12,
+                        marginTop: 18,
                         fontSize: 15,
                         color: colors.Griss50,
                       }}
                     >
                       Abonos
                     </Text>
-                    <Text
-                      style={{
-                        fontFamily: fonts.Inter.Regular,
-                        fontSize: 13,
-                        color: colors.Griss50,
-                        marginTop: 4,
-                      }}
-                    >
-                      {event?.payments.map((item, index) => {
-                        const comma =
-                          index !== event?.payments.length + 1 ? ", " : "";
-                        if (!item.abono) return;
-                        return item.abono + comma;
-                      })}
-                    </Text>
+                    {(event?.payments ?? []).filter(
+                      (item) => Number(item.abono) > 0,
+                    ).length === 0 ? (
+                      <Text
+                        style={{
+                          fontFamily: fonts.Inter.Regular,
+                          fontSize: 13,
+                          color: colors.gris300,
+                          marginTop: 6,
+                        }}
+                      >
+                        Sin abonos
+                      </Text>
+                    ) : (
+                      (event?.payments ?? [])
+                        .filter((item) => Number(item.abono) > 0)
+                        .map((item, index) => (
+                          <View
+                            key={`${item.id_pago ?? index}-${item.abono}`}
+                            style={{
+                              flexDirection: "row",
+                              justifyContent: "space-between",
+                              alignItems: "center",
+                              paddingVertical: 8,
+                              borderBottomWidth: StyleSheet.hairlineWidth,
+                              borderBottomColor: `${colors.Griss50}14`,
+                            }}
+                          >
+                            <Text
+                              style={{
+                                fontFamily: fonts.Inter.Regular,
+                                fontSize: 13,
+                                color: colors.gris300,
+                              }}
+                            >
+                              Abono {index + 1}
+                            </Text>
+                            <Text
+                              style={{
+                                fontFamily: fonts.Inter.SemiBold,
+                                fontSize: 15,
+                                color: colors.Griss50,
+                              }}
+                            >
+                              {formatMoney(item.abono)}
+                            </Text>
+                          </View>
+                        ))
+                    )}
                     <TextInput
                       placeholder="Ingrese abono"
                       placeholderTextColor={colors.gris400}
                       onChangeText={setAbono}
+                      keyboardType="decimal-pad"
                       style={{
                         width: "100%",
                         marginTop: 10,
@@ -1097,28 +1313,12 @@ const EventDetail = ({
                         style={{
                           fontFamily: fonts.Inter.SemiBold,
                           fontSize: 13,
-                          color: LABEL_ON_SOLID,
+                          color: abono.length !== 0 ? LABEL_ON_SOLID : "#1A1D27",
                         }}
                       >
                         Agregar abono
                       </Text>
                     </TouchableOpacity>
-                  </View>
-                  <View
-                    style={{
-                      width: 120,
-                      height: 120,
-                      borderRadius: 60,
-                      backgroundColor: `${colors.Morado600}22`,
-                      alignItems: "center",
-                      justifyContent: "center",
-                      borderWidth: 1,
-                      borderColor: `${colors.Morado100}33`,
-                      marginTop: layout.isTablet ? 0 : 14,
-                      alignSelf: layout.isTablet ? "auto" : "center",
-                    }}
-                  >
-                    <ChartLine size={56} color={accent} strokeWidth={1.75} />
                   </View>
                 </View>
                 <View
@@ -1129,11 +1329,39 @@ const EventDetail = ({
                     borderTopColor: `${colors.Griss50}18`,
                   }}
                 >
+                  <View
+                    style={{
+                      flexDirection: "row",
+                      justifyContent: "space-between",
+                      alignItems: "baseline",
+                      marginBottom: 10,
+                    }}
+                  >
+                    <Text
+                      style={{
+                        fontFamily: fonts.Inter.SemiBold,
+                        fontSize: 15,
+                        color: colors.Griss50,
+                      }}
+                    >
+                      Flete
+                    </Text>
+                    <Text
+                      style={{
+                        fontFamily: fonts.Inter.SemiBold,
+                        fontSize: 16,
+                        color: colors.Griss50,
+                      }}
+                    >
+                      {formatMoney(event?.event?.flete)}
+                    </Text>
+                  </View>
                   <TextInput
                     placeholder="Ingrese flete"
                     placeholderTextColor={colors.gris400}
                     onChangeText={setFlete}
                     value={flete}
+                    keyboardType="decimal-pad"
                     style={{
                       width: "100%",
                       paddingVertical: 10,
@@ -1185,7 +1413,7 @@ const EventDetail = ({
                       style={{
                         fontFamily: fonts.Inter.SemiBold,
                         fontSize: 13,
-                        color: LABEL_ON_SOLID,
+                        color: flete.length !== 0 ? LABEL_ON_SOLID : "#1A1D27",
                       }}
                     >
                       Agregar flete
@@ -1315,6 +1543,7 @@ const EventDetail = ({
         headline={confirmDialog.headline}
         title={confirmDialog.title}
         confirmLabel={confirmDialog.confirmLabel}
+        cancelLabel={confirmDialog.cancelLabel}
         tone={confirmDialog.tone}
         sure={() => {
           const alertType = openAlert;
@@ -1515,34 +1744,23 @@ const EventDetail = ({
                   }}
                 />
               </View>
-              <TouchableOpacity
-                onPress={() => {
-                  setOpenEdit(false);
-                  setOpenMap(!openMap);
-                }}
-                style={{
-                  backgroundColor: colors.Morado600,
-                  borderRadius: 14,
-                  paddingVertical: 14,
-                  justifyContent: "center",
-                  alignItems: "center",
-                  width: "100%",
-                  marginTop: 16,
-                  flexDirection: "row",
-                }}
-              >
-                <MapPinned size={20} color={LABEL_ON_SOLID} strokeWidth={2} />
-                <Text
-                  style={{
-                    fontFamily: fonts.Inter.SemiBold,
-                    fontSize: 15,
-                    color: LABEL_ON_SOLID,
-                    marginLeft: 8,
+              <View style={{ marginTop: 16 }}>
+                <ModalButton
+                  variant="secondary"
+                  label={`Modificar mapa${latLon && latLon.lat ? " · listo" : ""}`}
+                  onPress={() => {
+                    setOpenEdit(false);
+                    setOpenMap(!openMap);
                   }}
-                >
-                  Modificar mapa{latLon && latLon.lat ? " · listo" : ""}
-                </Text>
-              </TouchableOpacity>
+                  icon={
+                    <MapPinned
+                      size={18}
+                      color={mode === "light" ? "#1A1D27" : "#F4F4F5"}
+                      strokeWidth={2}
+                    />
+                  }
+                />
+              </View>
             </ScrollView>
             <View
               style={{
@@ -1551,21 +1769,11 @@ const EventDetail = ({
                 paddingBottom: 18,
               }}
             >
-              <PrimaryButton
-                containerStyle={{
-                  width: "100%",
-                  paddingVertical: 14,
-                  borderRadius: 14,
-                  minHeight: 50,
-                  marginBottom: 10,
-                }}
-                textStyle={{
-                  fontSize: 15,
-                  fontFamily: fonts.Inter.SemiBold,
-                  color: LABEL_ON_SOLID,
-                }}
-                backgroundButton={colors.Morado600}
-                onPress={() => {
+              <ModalActions
+                cancelLabel="Cancelar"
+                confirmLabel="Guardar cambios"
+                onCancel={() => setOpenEdit(false)}
+                onConfirm={() => {
                   setLoading(true);
                   setOpenEdit(false);
                   submitDirection();
@@ -1585,26 +1793,6 @@ const EventDetail = ({
                       setLoading(false);
                     });
                 }}
-                title="Guardar cambios"
-              />
-              <PrimaryButton
-                containerStyle={{
-                  width: "100%",
-                  paddingVertical: 14,
-                  borderRadius: 14,
-                  minHeight: 50,
-                  borderWidth: 1.5,
-                  borderColor: `${colors.Morado100}66`,
-                  backgroundColor: "transparent",
-                }}
-                textStyle={{
-                  fontSize: 15,
-                  fontFamily: fonts.Inter.SemiBold,
-                  color: colors.Griss50,
-                }}
-                backgroundButton="transparent"
-                onPress={() => setOpenEdit(false)}
-                title="Cancelar"
               />
             </View>
           </View>

@@ -5,7 +5,7 @@ import { FlatList, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, Vi
 import AppModal from "@components/AppModal"
 import * as workersService from '../../services/workers';
 import { useTheme } from "@hooks/useTheme";
-import PrimaryButton from "@components/PrimaryButton";
+import ModalActions, { ModalButton } from "@components/ModalActions";
 import AppCard from "@components/AppCard";
 import EmptyState from "@components/EmptyState";
 import { Pencil, Trash2, User } from "lucide-react-native";
@@ -336,17 +336,11 @@ const Workers = (): JSX.Element => {
                             />
                         </ScrollView>
                         <View style={{ paddingHorizontal: 18, paddingTop: 8, paddingBottom: 18 }}>
-                            <PrimaryButton
-                                containerStyle={{
-                                    width: '100%',
-                                    paddingVertical: 14,
-                                    borderRadius: 14,
-                                    minHeight: 50,
-                                    marginBottom: 10,
-                                }}
-                                textStyle={{ fontSize: 15, fontFamily: fonts.Inter.SemiBold, color: colors.white }}
-                                backgroundButton={colors.Morado600}
-                                onPress={() => {
+                            <ModalActions
+                                cancelLabel="Cancelar"
+                                confirmLabel={workerNew.id_usuario === 0 ? 'Guardar usuario' : 'Guardar cambios'}
+                                onCancel={() => setVisible(false)}
+                                onConfirm={() => {
                                     if (workerNew.id_usuario === 0) {
                                         if (workerNew.contrasena.length === 0 || workerNew.correo.length === 0 || workerNew.usuario.length === 0 || workerNew.rol_usuario.length === 0) {
                                             Toast.show({
@@ -428,27 +422,28 @@ const Workers = (): JSX.Element => {
                                     setWorkerNew({ id_usuario: 0, active: 0, nombre_comp: '', usuario: '', correo: '', rol_usuario: '', fecha_creacion: '', id_empresa: 0, contrasena: '', admin: 0  })
 
                                 }}
-                                title={workerNew.id_usuario === 0 ? 'Guardar usuario' : 'Guardar cambios'}
                             />
                             {workerNew.id_usuario !== 0 && (
-                            <PrimaryButton
-                                containerStyle={{
-                                    width: '100%',
-                                    paddingVertical: 14,
-                                    borderRadius: 14,
-                                    minHeight: 50,
-                                }}
-                                textStyle={{ fontSize: 15, fontFamily: fonts.Inter.SemiBold, color: colors.white }}
-                                onPress={() => {
-                                    setOpenAlert(1)
-                                }}
-                                backgroundButton={workerNew.active && workerNew.active === 1 ? colors.red : '#2e7d32'}
-                                title={workerNew.active && workerNew.active === 1 ? 'Desactivar cuenta' : 'Activar cuenta'}
-                            />)}
+                            <View style={{ marginTop: 10 }}>
+                                <ModalButton
+                                    variant={workerNew.active && workerNew.active === 1 ? 'dangerOutline' : 'secondary'}
+                                    label={workerNew.active && workerNew.active === 1 ? 'Desactivar cuenta' : 'Activar cuenta'}
+                                    onPress={() => {
+                                        setOpenAlert(1)
+                                    }}
+                                />
+                            </View>)}
                         </View>
                     </View>
             </AppModal>
-            <ConfirmDialog open={openAlert !== 0} sure={() => {
+            <ConfirmDialog
+                open={openAlert !== 0}
+                headline={openAlert === 2 ? 'Eliminar usuario' : workerNew.active === 1 ? 'Desactivar cuenta' : 'Activar cuenta'}
+                title={openAlert === 2 ? 'El usuario dejará de tener acceso. Esta acción no se puede deshacer.' : workerNew.active === 1 ? 'La cuenta no podrá iniciar sesión hasta que la vuelvas a activar.' : 'La cuenta podrá volver a iniciar sesión.'}
+                cancelLabel={openAlert === 2 ? 'Conservar usuario' : 'Ahora no'}
+                confirmLabel={openAlert === 2 ? 'Sí, eliminar' : workerNew.active === 1 ? 'Sí, desactivar' : 'Sí, activar'}
+                tone={openAlert === 2 || workerNew.active === 1 ? 'danger' : 'default'}
+                sure={() => {
 
                 if(openAlert === 1){
                     

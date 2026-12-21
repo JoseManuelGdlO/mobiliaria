@@ -2,7 +2,7 @@ import React, { useEffect } from 'react'
 import { Dimensions, ScrollView, Text, View } from 'react-native'
 import { useTheme } from '@hooks/useTheme'
 import DatePicker from 'react-native-date-picker'
-import PrimaryButton from '@components/PrimaryButton'
+import ModalActions from '@components/ModalActions'
 import AppModal from '@components/AppModal'
 
 interface Props {
@@ -78,21 +78,24 @@ const DatePickerComponent = ({
             paddingTop: 16,
           }}
         >
-          <PrimaryButton
-            containerStyle={{ width: '50%' }}
-            onPress={() => {
-              onChangePicker(dateState)
-            }}
-            title="Aceptar"
-          />
-          <PrimaryButton
-            containerStyle={{ width: '50%' }}
-            onPress={() => {
-              onChangePicker(null)
-            }}
-            backgroundButton="red"
-            title="Cancelar"
-          />
+          <View style={{ flex: 1 }}>
+            <ModalActions
+              cancelLabel="Cancelar"
+              confirmLabel={
+                mode === 'time'
+                  ? 'Usar esta hora'
+                  : mode === 'datetime'
+                    ? 'Usar fecha y hora'
+                    : 'Usar esta fecha'
+              }
+              onCancel={() => {
+                onChangePicker(null)
+              }}
+              onConfirm={() => {
+                onChangePicker(dateState)
+              }}
+            />
+          </View>
         </View>
       </AppModal>
     </View>

@@ -274,7 +274,7 @@ const Delivery = (): JSX.Element => {
         const pickup = item.tipo_evento === 'recoleccion'
         const place = (item.direccion_evento ?? '').trim()
         const hour = pickup ? item.hora_recoleccion_evento : item.hora_envio_evento
-        const accent = colors.Morado600
+        const accent = mode === 'light' ? colors.Morado600 : colors.Morado100
         const hourColor = mode === 'light' ? colors.Morado600 : colors.Morado100
         return (
             <View style={{ paddingHorizontal: 12, paddingBottom: 12 }}>

@@ -8,7 +8,7 @@ import Loading from '@components/loading';
 import { Platform, StyleSheet } from "react-native";
 import MapView, { Marker, PROVIDER_DEFAULT, PROVIDER_GOOGLE } from 'react-native-maps';
 import { mapStyle } from '@screens/delivery-map/mapStyle';
-import PrimaryButton from '@components/PrimaryButton'
+import ModalActions from '@components/ModalActions'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Hand, MapPin, MapPinned, X } from 'lucide-react-native'
 
@@ -241,38 +241,16 @@ const SelectStreetMap = ({
                                 Arrastra el pin para ajustar la ubicación, o busca una dirección arriba.
                             </Text>
                         </View>
-                        <PrimaryButton
-                            disabled={!latlng.lat}
-                            containerStyle={{
-                                width: '100%',
-                                paddingVertical: 14,
-                                borderRadius: 14,
-                                minHeight: 50,
-                                marginBottom: 10,
-                            }}
-                            textStyle={{ fontSize: 15, fontFamily: fonts.Inter.SemiBold, color: colors.white }}
-                            backgroundButton={colors.Morado600}
-                            onPress={() => {
-                                props(latlng)
-                            }}
-                            title="Confirmar ubicación"
-                        />
-                        <PrimaryButton
-                            containerStyle={{
-                                width: '100%',
-                                paddingVertical: 14,
-                                borderRadius: 14,
-                                minHeight: 50,
-                                borderWidth: 1.5,
-                                borderColor: `${colors.Morado100}66`,
-                                backgroundColor: 'transparent',
-                            }}
-                            textStyle={{ fontSize: 15, fontFamily: fonts.Inter.SemiBold, color: colors.Griss50 }}
-                            backgroundButton="transparent"
-                            onPress={() => {
+                        <ModalActions
+                            cancelLabel="Cancelar"
+                            confirmLabel="Confirmar ubicación"
+                            confirmDisabled={!latlng.lat}
+                            onCancel={() => {
                                 props()
                             }}
-                            title="Cancelar"
+                            onConfirm={() => {
+                                props(latlng)
+                            }}
                         />
                     </View>
                 </View>

@@ -18,7 +18,7 @@ import Loading from '@components/loading'
 import { useTheme } from '@hooks/useTheme'
 import { StackNavigationProp, StackScreenProps } from '@react-navigation/stack'
 import { NavigationScreens } from '@interfaces/navigation'
-import PrimaryButton from '@components/PrimaryButton'
+import ModalActions from '@components/ModalActions'
 import { useNavigation } from '@react-navigation/native'
 import { useDispatch } from 'react-redux'
 import { setInventaryRx, setPackagesRx, setTotalRx } from '@redux/actions/eventActions'
@@ -74,7 +74,7 @@ const Availability = ({ route }: StackScreenProps<NavigationScreens, 'Available'
     const [packagesSectionOpen, setPackagesSectionOpen] = React.useState(true)
     const [expandedPackageId, setExpandedPackageId] = React.useState<number | null>(null)
 
-    const { fonts, colors, layout } = useTheme()
+    const { fonts, colors, layout, mode } = useTheme()
 
     const footerReserve = 200 + Math.max(insets.bottom, 12)
 
@@ -761,21 +761,26 @@ const Availability = ({ route }: StackScreenProps<NavigationScreens, 'Available'
                         />
                     </View>
                     {errorInput.length !== 0 && (
-                        <Text style={{ fontFamily: fonts.Inter.SemiBold, fontSize: 12, color: colors.red, marginTop: 8 }}>{errorInput}</Text>
+                        <Text style={{ fontFamily: fonts.Inter.SemiBold, fontSize: 12, color: mode === 'light' ? colors.red : '#FF9AA0', marginTop: 8 }}>{errorInput}</Text>
                     )}
                 </View>
-                <View style={{ paddingHorizontal: 20, paddingBottom: 20, flexDirection: 'row' }}>
-                    <PrimaryButton
-                        containerStyle={{
-                            flex: 1,
-                            marginRight: 8,
-                            borderRadius: 14,
-                            minHeight: 48,
-                            paddingVertical: 12,
+                <View style={{ paddingHorizontal: 20, paddingBottom: 20 }}>
+                    <ModalActions
+                        cancelLabel="Cancelar"
+                        confirmLabel="Agregar al evento"
+                        confirmDisabled={errorInput.length !== 0}
+                        onCancel={() => {
+                            const aval = { cantidad: 0 } as IAvailability
+                            setItemSelected(aval)
+                            setInputValue('')
+                            setModalVisible(false)
+
+                            const pkt = { cantidad: 0 } as IPackage
+                            setItemPackageSelected(pkt)
+                            setInputValue('')
+                            setModalVisible(false)
                         }}
-                        textStyle={{ fontSize: 15, fontFamily: fonts.Inter.SemiBold, color: LABEL_ON_SOLID }}
-                        backgroundButton={colors.Morado600}
-                        onPress={() => {
+                        onConfirm={() => {
                             if (itemSelected.nombre_mob) {
                                 let exist = false
                                 let localtotal = 0
@@ -874,34 +879,6 @@ const Availability = ({ route }: StackScreenProps<NavigationScreens, 'Available'
                             setInputValue('')
                             setModalVisible(false)
                         }}
-                        disabled={errorInput.length !== 0}
-                        title="Agregar"
-                    />
-                    <PrimaryButton
-                        containerStyle={{
-                            flex: 1,
-                            marginLeft: 8,
-                            borderRadius: 14,
-                            minHeight: 48,
-                            paddingVertical: 12,
-                            borderWidth: 1.5,
-                            borderColor: `${colors.Morado100}66`,
-                            backgroundColor: 'transparent',
-                        }}
-                        textStyle={{ fontSize: 15, fontFamily: fonts.Inter.SemiBold, color: colors.Griss50 }}
-                        backgroundButton="transparent"
-                        onPress={() => {
-                            const aval = { cantidad: 0 } as IAvailability
-                            setItemSelected(aval)
-                            setInputValue('')
-                            setModalVisible(false)
-
-                            const pkt = { cantidad: 0 } as IPackage
-                            setItemPackageSelected(pkt)
-                            setInputValue('')
-                            setModalVisible(false)
-                        }}
-                        title="Cerrar"
                     />
                 </View>
             </AppModal>

@@ -17,7 +17,7 @@ type CrmTab = 'seguimiento' | 'clientes' | 'pagos'
 
 const CRM = (): JSX.Element => {
   const { colors, fonts, mode } = useTheme()
-  const pendingColor = mode === 'light' ? colors.error400 : colors.red
+  const pendingColor = mode === 'light' ? colors.error400 : '#FF9AA0'
   const paidColor = mode === 'light' ? colors.success500 : colors.exito400
   const balanceColor = mode === 'light' ? colors.Morado600 : colors.Morado100
   const contactColor = mode === 'light' ? colors.primario500 : colors.primario300

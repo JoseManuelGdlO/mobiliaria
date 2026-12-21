@@ -1,4 +1,4 @@
-import { ADD_FLETE, ADD_PAYMENTS, GET_PAYMENTS } from './endpoints';
+import { ADD_FLETE, ADD_PAYMENTS, GET_PAYMENTS, UPDATE_DISCOUNT } from './endpoints';
 import { apiClient } from './apiClient';
 import { IPayments, PaymentsQueryParams } from '@interfaces/payments';
 import { PaginatedResponse } from '@interfaces/clients';
@@ -23,5 +23,10 @@ export const addPayment = async (body: any): Promise<any> => {
 
 export const addFlete = async (body: any, id: number): Promise<any> => {
   const { data } = await apiClient.put(ADD_FLETE, body, { params: { id } });
+  return data.data;
+};
+
+export const updateDiscount = async (descuento: number, id: number): Promise<any> => {
+  const { data } = await apiClient.put(UPDATE_DISCOUNT, { descuento }, { params: { id } });
   return data.data;
 };

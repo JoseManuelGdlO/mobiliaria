@@ -24,7 +24,7 @@ const Payments = (): JSX.Element => {
   const registerColor = mode === 'light' ? colors.primario500 : colors.primario300
   const remindColor = mode === 'light' ? colors.success500 : colors.exito400
   const loadedColor = mode === 'light' ? colors.Morado600 : colors.Morado100
-  const pendingColor = mode === 'light' ? colors.error400 : colors.red
+  const pendingColor = mode === 'light' ? colors.error400 : '#FF9AA0'
   const balanceColor = mode === 'light' ? colors.primario500 : colors.primario300
   const insets = useSafeAreaInsets()
   const { contentHorizontalPadding } = useLayoutMetrics()

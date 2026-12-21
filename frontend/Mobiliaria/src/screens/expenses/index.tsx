@@ -35,7 +35,7 @@ const Expenses = (): JSX.Element => {
   const { colors, fonts, mode } = useTheme()
   const insets = useSafeAreaInsets()
   const incomeColor = mode === 'light' ? colors.success500 : colors.exito400
-  const expenseColor = mode === 'light' ? colors.error400 : colors.red
+  const expenseColor = mode === 'light' ? colors.error400 : '#FF9AA0'
   const accent = mode === 'light' ? colors.Morado600 : colors.Morado100
   const [form, setForm] = useState<ExpensePayload>(emptyForm)
   const [amountText, setAmountText] = useState('')
@@ -166,9 +166,9 @@ const Expenses = (): JSX.Element => {
 
   const handleCancelExpense = async (item: IExpense) => {
     Alert.alert('Cancelar gasto', `¿Cancelar ${categoryLabel(item.categoria)} por ${money(item.monto)}?`, [
-      { text: 'No', style: 'cancel' },
+      { text: 'Conservar gasto', style: 'cancel' },
       {
-        text: 'Cancelar gasto',
+        text: 'Sí, cancelar',
         style: 'destructive',
         onPress: () => {
           expenseService.removeExpense(item.id_gasto)

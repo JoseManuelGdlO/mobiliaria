@@ -109,7 +109,8 @@ const AddEvent = ({ route }: StackScreenProps<NavigationScreens, 'AddEvent'>): J
 
     const animation = React.useRef<LottieView>(null)
 
-    const { fonts, colors } = useTheme()
+    const { fonts, colors, mode } = useTheme()
+    const accent = mode === 'light' ? colors.Morado600 : colors.Morado100
 
     const inputWrap = {
         backgroundColor: `${colors.Griss50}0C`,
@@ -488,8 +489,8 @@ const AddEvent = ({ route }: StackScreenProps<NavigationScreens, 'AddEvent'>): J
                                             submitButtonColor={colors.Morado600}
                                             tagBorderColor={colors.Morado100}
                                             tagTextColor={colors.Griss50}
-                                            selectedItemTextColor={colors.Morado600}
-                                            selectedItemIconColor={colors.Morado600}
+                                            selectedItemTextColor={accent}
+                                            selectedItemIconColor={accent}
                                         />
                                         <Text style={{ fontFamily: fonts.Inter.Medium, fontSize: 13, color: colors.gris300, marginTop: 12, marginBottom: 6 }}>
                                             Tiempo de recurrencia
@@ -898,7 +899,8 @@ const AddEvent = ({ route }: StackScreenProps<NavigationScreens, 'AddEvent'>): J
                 open={openAlert}
                 headline="Salir sin guardar"
                 title="Se descartará la información de este evento y volverás al inicio."
-                confirmLabel="Salir"
+                cancelLabel="Seguir editando"
+                confirmLabel="Salir sin guardar"
                 tone="danger"
                 sure={() => {
                     setOpenAlert(false)
