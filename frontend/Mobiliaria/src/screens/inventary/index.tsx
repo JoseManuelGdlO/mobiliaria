@@ -17,11 +17,12 @@ import * as inventaryService from "../../services/inventary";
 import Loading from "@components/loading";
 import React from "react";
 import { useTheme } from "@hooks/useTheme";
-import { MoreVertical, Save, Search, Trash2, X } from "lucide-react-native";
+import { MoreVertical, Search, X } from "lucide-react-native";
 import AppCard from "@components/AppCard";
 import EmptyState from "@components/EmptyState";
 import Toast from "react-native-toast-message";
 import ConfirmDialog from "@components/ConfirmDialog";
+import ModalActions from "@components/ModalActions";
 import ModalCloseButton from "@components/ModalCloseButton";
 import FloatingAddButton from "@components/FloatingAddButton";
 import FormField from "@components/FormField";
@@ -53,7 +54,7 @@ const Inventary = (): JSX.Element => {
   const [color, setColor] = React.useState<string>("");
   const [material, setMaterial] = React.useState<string>("");
 
-  const { fonts, colors, layout } = useTheme();
+  const { fonts, colors, layout, mode } = useTheme();
 
   const addData = () => {
     if (search.length > 2) {
@@ -481,38 +482,19 @@ const Inventary = (): JSX.Element => {
               paddingBottom: 16,
               borderTopWidth: StyleSheet.hairlineWidth,
               borderTopColor: `${colors.Griss50}22`,
-              flexDirection: inventaryNew.id_mob ? "row" : "column",
-              alignItems: "center",
               gap: 12,
             }}
           >
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={
-                inventaryNew.id_mob ? "Guardar" : "Guardar artículo"
+            <ModalActions
+              cancelLabel="Cancelar"
+              confirmLabel={
+                inventaryNew.id_mob ? "Guardar cambios" : "Guardar artículo"
               }
-              style={
-                inventaryNew.id_mob
-                  ? {
-                      flex: 1,
-                      height: 52,
-                      borderRadius: 26,
-                      backgroundColor: colors.Morado600,
-                      flexDirection: "row",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      gap: 8,
-                    }
-                  : {
-                      alignSelf: "stretch",
-                      height: 52,
-                      borderRadius: 26,
-                      backgroundColor: colors.Morado600,
-                      alignItems: "center",
-                      justifyContent: "center",
-                    }
-              }
-              onPress={() => {
+              onCancel={() => {
+                setConfirmDelete(false);
+                setVisible(false);
+              }}
+              onConfirm={() => {
                 if (inventaryNew.nombre_mob === "") {
                   if (
                     nombre.length === 0 ||
@@ -669,37 +651,26 @@ const Inventary = (): JSX.Element => {
                 setColor("");
                 setMaterial("");
               }}
-            >
-              {inventaryNew.id_mob ? (
-                <Save size={18} color="#FFFFFF" strokeWidth={2.25} />
-              ) : null}
-              <Text
-                style={{
-                  color: "#FFFFFF",
-                  fontSize: 16,
-                  fontFamily: fonts.Inter.SemiBold,
-                }}
-              >
-                {inventaryNew.id_mob ? "Guardar" : "Guardar artículo"}
-              </Text>
-            </Pressable>
+            />
             {Boolean(inventaryNew.id_mob) && (
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="Eliminar artículo"
                 onPress={() => setConfirmDelete(true)}
                 style={{
-                  width: 52,
-                  height: 52,
-                  borderRadius: 26,
-                  alignItems: "center",
-                  justifyContent: "center",
-                  backgroundColor: `${colors.electricRed300}12`,
-                  borderWidth: 1,
-                  borderColor: `${colors.Griss50}28`,
+                  alignSelf: "center",
+                  paddingVertical: 4,
                 }}
               >
-                <Trash2 size={20} color={colors.red} strokeWidth={2.25} />
+                <Text
+                  style={{
+                    fontFamily: fonts.Inter.Medium,
+                    fontSize: 14,
+                    color: mode === 'light' ? colors.red : '#FF9AA0',
+                  }}
+                >
+                  Eliminar artículo
+                </Text>
               </Pressable>
             )}
           </View>
@@ -718,7 +689,8 @@ const Inventary = (): JSX.Element => {
                 open
                 headline="Eliminar artículo"
                 title="Esta acción dará de baja el artículo. ¿Continuar?"
-                confirmLabel="Eliminar"
+                cancelLabel="Conservar artículo"
+                confirmLabel="Sí, eliminar"
                 tone="danger"
                 notsure={() => setConfirmDelete(false)}
                 sure={async () => {

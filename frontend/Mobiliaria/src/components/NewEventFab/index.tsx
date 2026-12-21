@@ -7,7 +7,7 @@ import { StackNavigationProp } from '@react-navigation/stack'
 import _styles from './styles'
 import LottieView from 'lottie-react-native'
 import { useTheme } from '@hooks/useTheme'
-import PrimaryButton from '@components/PrimaryButton'
+import ModalActions from '@components/ModalActions'
 import DatePicker from 'react-native-date-picker'
 import AppModal from '@components/AppModal'
 
@@ -111,17 +111,14 @@ const NewEventFab = ({ activeRouteName }: props): JSX.Element => {
             paddingTop: 16,
           }}
         >
-          <PrimaryButton
-            containerStyle={{ width: '50%' }}
-            onPress={goToAvailable}
-            title="Aceptar"
-          />
-          <PrimaryButton
-            containerStyle={{ width: '50%' }}
-            onPress={closeModal}
-            backgroundButton="red"
-            title="Cancelar"
-          />
+          <View style={{ flex: 1 }}>
+            <ModalActions
+              cancelLabel="Cancelar"
+              confirmLabel="Usar este día"
+              onCancel={closeModal}
+              onConfirm={goToAvailable}
+            />
+          </View>
         </View>
       </AppModal>
     </View>

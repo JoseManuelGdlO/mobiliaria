@@ -18,7 +18,7 @@ const Clients = (): JSX.Element => {
   const callColor = mode === 'light' ? colors.primario500 : colors.primario300
   const whatsappColor = mode === 'light' ? colors.success500 : colors.exito400
   const historyColor = mode === 'light' ? colors.Morado600 : colors.Morado100
-  const deleteColor = mode === 'light' ? colors.error400 : colors.red
+  const deleteColor = mode === 'light' ? colors.error400 : '#FF9AA0'
   const loadedColor = mode === 'light' ? colors.Morado600 : colors.Morado100
   const phoneKpiColor = mode === 'light' ? colors.primario500 : colors.primario300
   const mailKpiColor = mode === 'light' ? colors.success500 : colors.exito400
@@ -62,9 +62,9 @@ const Clients = (): JSX.Element => {
 
   const onDelete = (item: IClients): void => {
     Alert.alert('Eliminar cliente', `¿Eliminar a ${item.nombre_cliente}?`, [
-      { text: 'Cancelar', style: 'cancel' },
+      { text: 'Conservar cliente', style: 'cancel' },
       {
-        text: 'Eliminar',
+        text: 'Sí, eliminar',
         style: 'destructive',
         onPress: () => {
           /* hook API cuando exista */
@@ -100,7 +100,7 @@ const Clients = (): JSX.Element => {
         <AppCard>
           <View style={styles.row}>
             <View style={[styles.avatar, { backgroundColor: `${colors.Morado600}18` }]}>
-              <User size={22} color={colors.Morado600} strokeWidth={2} />
+              <User size={22} color={mode === 'light' ? colors.Morado600 : colors.Morado100} strokeWidth={2} />
             </View>
             <View style={styles.textBlock}>
               <Text style={[styles.title, { color: colors.Griss50, fontFamily: fonts.Inter.SemiBold }]} numberOfLines={1}>

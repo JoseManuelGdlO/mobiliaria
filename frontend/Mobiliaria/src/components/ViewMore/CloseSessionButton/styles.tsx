@@ -7,7 +7,8 @@ interface StyleTypes {
 }
 
 const styles = (): StyleTypes => {
-  const { colors, fonts } = useTheme()
+  const { colors, fonts, mode } = useTheme()
+  const dangerText = mode === 'light' ? colors.red : '#FF9AA0'
   return StyleSheet.create({
     container: {
       flexDirection: 'row',
@@ -24,7 +25,7 @@ const styles = (): StyleTypes => {
     title: {
       fontFamily: fonts.Inter.SemiBold,
       fontSize: 15,
-      color: colors.red,
+      color: dangerText,
     },
   })
 }

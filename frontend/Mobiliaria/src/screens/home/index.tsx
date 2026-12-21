@@ -28,6 +28,9 @@ import { sendLocationWS } from "@utils/locationForegraund";
 import { refreshHomeWidgetSnapshot } from "@widgets/refreshHomeWidgetSnapshot";
 import { requestWidgetRefresh } from "@widgets/widgetSync";
 
+/** Texto sobre Morado; `colors.white` en modo oscuro es el gris de página. */
+const LABEL_ON_SOLID = "#FFFFFF";
+
 LocaleConfig.locales["es"] = {
   monthNames: [
     "Enero",
@@ -223,10 +226,10 @@ const Home = ({
       ...prev,
       selected: true,
       selectedColor: colors.Morado600,
-      selectedTextColor: colors.white,
+      selectedTextColor: LABEL_ON_SOLID,
     };
     return merged;
-  }, [dates, selectedCalendarDay, colors.Morado600, colors.white]);
+  }, [dates, selectedCalendarDay, colors.Morado600]);
 
   const calendarTheme = useMemo(
     () => ({
@@ -245,10 +248,10 @@ const Home = ({
       todayTextColor: colors.Morado100,
       todayBackgroundColor: `${colors.Morado600}22`,
       selectedDayBackgroundColor: colors.Morado600,
-      selectedDayTextColor: colors.white,
+      selectedDayTextColor: LABEL_ON_SOLID,
       textDisabledColor: colors.gris400,
       dotColor: colors.Morado100,
-      selectedDotColor: colors.white,
+      selectedDotColor: LABEL_ON_SOLID,
     }),
     [colors, fonts],
   );
@@ -523,7 +526,7 @@ const Home = ({
               fontSize: 13,
               textAlign: "center",
               fontFamily: fonts.Inter.SemiBold,
-              color: colors.white,
+              color: LABEL_ON_SOLID,
             }}
             backgroundButton={colors.Morado600}
             onPress={addEvent}

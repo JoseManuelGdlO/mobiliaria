@@ -19,7 +19,7 @@ import Toast from "react-native-toast-message";
 import { CircleCheck, Gift, Package, XCircle } from "lucide-react-native";
 import AppCard from "@components/AppCard";
 import AppModal from "@components/AppModal";
-import PrimaryButton from "@components/PrimaryButton";
+import ModalActions from "@components/ModalActions";
 import EmptyState from "@components/EmptyState";
 import ModalCloseButton from "@components/ModalCloseButton";
 import FloatingAddButton from "@components/FloatingAddButton";
@@ -39,7 +39,7 @@ const Packages = (): JSX.Element => {
 
   const [open, setOpen] = React.useState(false);
 
-  const { fonts, colors, layout } = useTheme();
+  const { fonts, colors, layout, mode } = useTheme();
 
   const getInit = async () => {
     setLoading(true);
@@ -122,7 +122,7 @@ const Packages = (): JSX.Element => {
                 setToRemove(item.id);
               }}
             >
-              <Text style={{ fontFamily: fonts.Inter.SemiBold, fontSize: 12, color: colors.red }}>Eliminar</Text>
+              <Text style={{ fontFamily: fonts.Inter.SemiBold, fontSize: 12, color: mode === 'light' ? colors.red : '#FF9AA0' }}>Eliminar</Text>
             </TouchableOpacity>
           </View>
         </AppCard>
@@ -202,7 +202,11 @@ const Packages = (): JSX.Element => {
       <Loading loading={loading} />
       <ConfirmDialog
         open={toRemove !== 0}
-        title="Estas seguro que eliminar este paquete?"
+        headline="Eliminar paquete"
+        title="El paquete dejará de estar disponible. Esta acción no se puede deshacer."
+        cancelLabel="Conservar paquete"
+        confirmLabel="Sí, eliminar"
+        tone="danger"
         sure={() => {
           const newPackages = packages.filter((item) => item.id !== toRemove);
           setPackages(newPackages);
@@ -507,17 +511,11 @@ const Packages = (): JSX.Element => {
               })}
             </ScrollView>
             <View style={{ paddingHorizontal: 18, paddingTop: 8, paddingBottom: 18 }}>
-              <PrimaryButton
-                containerStyle={{
-                  width: "100%",
-                  paddingVertical: 14,
-                  borderRadius: 14,
-                  minHeight: 50,
-                  marginBottom: 10,
-                }}
-                textStyle={{ fontSize: 15, fontFamily: fonts.Inter.SemiBold, color: colors.white }}
-                backgroundButton={colors.Morado600}
-                onPress={() => {
+              <ModalActions
+                cancelLabel="Cancelar"
+                confirmLabel="Guardar paquete"
+                onCancel={() => setOpen(false)}
+                onConfirm={() => {
                   if (
                     detailsPackage.name === "" ||
                     detailsPackage.description === "" ||
@@ -564,7 +562,6 @@ const Packages = (): JSX.Element => {
                     console.log(error);
                   }
                 }}
-                title="Guardar paquete"
               />
             </View>
             </View>

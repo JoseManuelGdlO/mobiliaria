@@ -24,7 +24,7 @@ interface StyleTypes {
 }
 
 const styles = (): StyleTypes => {
-  const { colors, fonts } = useTheme()
+  const { colors, fonts, mode } = useTheme()
 
   return StyleSheet.create({
     root: {
@@ -109,7 +109,7 @@ const styles = (): StyleTypes => {
     },
     buttonText: {
       fontFamily: fonts.Inter.SemiBold,
-      color: colors.white,
+      color: '#FFFFFF',
       fontSize: 15,
       textAlign: 'center',
     },
@@ -142,7 +142,7 @@ const styles = (): StyleTypes => {
     },
     errorText: {
       fontFamily: fonts.Inter.SemiBold,
-      color: colors.red,
+      color: mode === 'light' ? colors.red : '#FF9AA0',
       fontSize: 13,
       textAlign: 'center',
       marginTop: 14,

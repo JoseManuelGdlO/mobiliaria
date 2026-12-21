@@ -633,6 +633,88 @@ async function addUrltoEvent(body: any, id: number, idUsuario: number) {
   }
 }
 
+async function updateDiscount(id: number, descuento: number, idUsuario: number) {
+  const discount = Number(descuento);
+  if (!Number.isFinite(discount) || discount < 0 || discount > 100) {
+    return { code: 400, message: "El descuento debe estar entre 0 y 100" };
+  }
+
+  const connection = await db.connection();
+  await connection.execute("SET TRANSACTION ISOLATION LEVEL READ COMMITTED");
+  await connection.beginTransaction();
+
+  try {
+    const [eventRows]: any = await connection.execute(
+      `SELECT descuento, descuento_aplica_flete, iva, flete FROM evento_mob WHERE id_evento = ?`,
+      [id]
+    );
+    if (!eventRows.length) {
+      await connection.rollback();
+      return { code: 404, message: "Evento no encontrado" };
+    }
+
+    const event = eventRows[0];
+    const [itemRows]: any = await connection.execute(
+      `SELECT costo, ocupados FROM inventario_disponibilidad_mob WHERE id_evento = ?`,
+      [id]
+    );
+
+    let merchandise = 0;
+    for (const item of itemRows) {
+      merchandise += Number(item.costo || 0) * Number(item.ocupados || 0);
+    }
+
+    const flete = Number(event.flete || 0);
+    const applyFreight = Number(event.descuento_aplica_flete) === 1;
+    const discountBase = merchandise + (applyFreight ? flete : 0);
+    let total = discountBase - (discountBase * discount) / 100;
+    if (!applyFreight) {
+      total += flete;
+    }
+    if (Number(event.iva) === 1) {
+      total += total * 0.16;
+    }
+    total = Math.round(total * 100) / 100;
+
+    const [paymentRows]: any = await connection.execute(
+      `SELECT costo_total, saldo, anticipo FROM pagos_mob WHERE id_evento = ?`,
+      [id]
+    );
+    const last = paymentRows[paymentRows.length - 1];
+    if (!last) {
+      await connection.rollback();
+      return { code: 404, message: "No hay pagos para este evento" };
+    }
+
+    const paid = Number(last.costo_total) - Number(last.saldo);
+    const saldo = Math.round(Math.max(0, total - paid) * 100) / 100;
+
+    await connection.execute(
+      `UPDATE evento_mob SET descuento = ?, pagado_evento = ? WHERE id_evento = ?`,
+      [discount, saldo <= 0 ? 1 : 0, id]
+    );
+    await connection.execute(
+      `INSERT INTO pagos_mob (id_evento, costo_total, saldo, anticipo) VALUES (?, ?, ?, ?)`,
+      [id, total, saldo, Number(last.anticipo || 0)]
+    );
+
+    saveHistorical(
+      id,
+      idUsuario,
+      "Modificación",
+      `Se actualizó el descuento de ${event.descuento} a ${discount}`
+    );
+    await connection.commit();
+    return { code: 200, data: { descuento: discount, costo_total: total, saldo } };
+  } catch (error) {
+    console.error(error);
+    await connection.rollback();
+    return { code: 405, message: "No se pudo actualizar el descuento" };
+  } finally {
+    connection.release();
+  }
+}
+
 async function addFlete(body: any, id: number, idUsuario: number) {
   const connection = await db.connection();
   await connection.execute("SET TRANSACTION ISOLATION LEVEL READ COMMITTED");
@@ -1044,6 +1126,7 @@ module.exports = {
   addItems,
   addUrltoEvent,
   addFlete,
+  updateDiscount,
   sendNotification,
   saveDesignDraft
 };

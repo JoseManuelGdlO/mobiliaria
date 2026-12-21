@@ -267,10 +267,10 @@ const BasicHeader = ({
                   borderTopColor: `${colors.Griss50}18`,
                 }}
               >
-                <LogOut size={18} color={colors.red} strokeWidth={2.25} />
+                <LogOut size={18} color={mode === 'light' ? colors.red : '#FF9AA0'} strokeWidth={2.25} />
                 <Text
                   style={{
-                    color: colors.red,
+                    color: mode === 'light' ? colors.red : '#FF9AA0',
                     fontFamily: fonts.Inter.Medium,
                     fontSize: 15,
                   }}

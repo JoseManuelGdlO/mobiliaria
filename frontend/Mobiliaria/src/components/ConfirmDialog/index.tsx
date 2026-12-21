@@ -1,7 +1,8 @@
 import React from 'react'
-import { Text, TouchableOpacity, View } from 'react-native'
+import { Text, View } from 'react-native'
 import { CircleAlert, CircleHelp } from 'lucide-react-native'
 import AppModal from '@components/AppModal'
+import ModalActions from '@components/ModalActions'
 import { useTheme } from '@hooks/useTheme'
 
 export type ConfirmDialogTone = 'default' | 'danger'
@@ -31,8 +32,8 @@ const ConfirmDialog = ({
   sure,
   title,
   headline = 'Confirmar',
-  confirmLabel = 'Continuar',
-  cancelLabel = 'Cancelar',
+  confirmLabel = 'Sí, continuar',
+  cancelLabel = 'No, volver',
   tone = 'default',
   embedded = false,
 }: ConfirmDialogProps): JSX.Element => {
@@ -43,7 +44,6 @@ const ConfirmDialog = ({
     '¿Estás seguro de que deseas continuar? Esta acción puede afectar los datos mostrados.'
 
   const isDanger = tone === 'danger'
-  const confirmBg = isDanger ? colors.red : colors.Morado600
   const iconBg = isDanger ? `${colors.red}28` : `${colors.Morado600}33`
   const StatusIcon = isDanger ? CircleAlert : CircleHelp
   const iconColor = isDanger ? colors.red : colors.Morado100
@@ -89,42 +89,14 @@ const ConfirmDialog = ({
         >
           {message}
         </Text>
-        <View style={{ flexDirection: 'row', marginTop: 22 }}>
-          <TouchableOpacity
-            onPress={notsure}
-            activeOpacity={0.85}
-            style={{
-              flex: 1,
-              paddingVertical: 14,
-              borderRadius: 14,
-              borderWidth: 1.5,
-              borderColor: `${colors.Morado100}66`,
-              alignItems: 'center',
-              justifyContent: 'center',
-              marginRight: 6,
-            }}
-          >
-            <Text style={{ fontFamily: fonts.Inter.SemiBold, fontSize: 15, color: colors.Griss50 }}>
-              {cancelLabel}
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            onPress={sure}
-            activeOpacity={0.85}
-            style={{
-              flex: 1,
-              paddingVertical: 14,
-              borderRadius: 14,
-              backgroundColor: confirmBg,
-              alignItems: 'center',
-              justifyContent: 'center',
-              marginLeft: 6,
-            }}
-          >
-            <Text style={{ fontFamily: fonts.Inter.SemiBold, fontSize: 15, color: colors.white }}>
-              {confirmLabel}
-            </Text>
-          </TouchableOpacity>
+        <View style={{ marginTop: 22 }}>
+          <ModalActions
+            cancelLabel={cancelLabel}
+            confirmLabel={confirmLabel}
+            onCancel={notsure}
+            onConfirm={sure}
+            tone={tone}
+          />
         </View>
       </View>
   )

@@ -17,7 +17,7 @@ const CardEvents = ({
   data,
 }: Props): JSX.Element => {
   const navigation = useNavigation<StackNavigationProp<NavigationScreens>>()
-  const { colors } = useTheme()
+  const { colors, mode } = useTheme()
   const styles = _styles()
   const iconMuted = colors.gris300
   const paid = data.pagado_evento === 1
@@ -77,7 +77,7 @@ const CardEvents = ({
             <Text
               style={[
                 styles.badgeText,
-                { color: paid ? colors.exito400 : colors.red },
+                { color: paid ? colors.exito400 : mode === 'light' ? colors.red : '#FF9AA0' },
               ]}
             >
               {paid ? 'Pagado' : 'Pendiente'}

@@ -119,6 +119,18 @@ router.put('/ubication', verifyToken, async function (req: any, res: any, next: 
         next(err);
     }
 });
+router.put('/descuento', verifyToken, async function (req: any, res: any, next: any) {
+    try {
+        const bearer: any = req.authPayload;
+        const idUsuario = bearer.data.id_usuario;
+        const id = Number(req.query.id);
+        const response = await eventService.updateDiscount(id, req.body.descuento, idUsuario);
+        res.status(response.code).json(response);
+    } catch (err: any) {
+        console.error(`Error while updating event discount `, err.message);
+        next(err);
+    }
+});
 router.put('/flete', verifyToken, async function (req: any, res: any, next: any) {
     try {
         const bearer: any = req.authPayload;

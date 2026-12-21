@@ -33,7 +33,7 @@ const PrimaryButton = ({
   mIcon,
   mIconColor,
   mIconSize,
-  backgroundButton = '#3D23D8',
+  backgroundButton = '#7C3AED',
   onLongPress,
   containerStyle = {},
   customIcon,
